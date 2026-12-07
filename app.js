@@ -565,7 +565,7 @@ async function bootDone() {
 // Direktlink auf einen Reiter, etwa die „Anwender-Ansicht" aus einem RMS-Modell:
 // ?ansicht=prozess&modell=freigabe. Die Rückkehr-Adresse der Anmeldung hat keine
 // Parameter, deshalb merkt sich die Seite den Wunsch bis nach der Anmeldung.
-const START_ANSICHTEN = ['dashboard', 'new', 'multi', 'mine', 'gemeinsame', 'reports', 'prozess', 'importer', 'schulung'];
+const START_ANSICHTEN = ['dashboard', 'new', 'multi', 'mine', 'gemeinsame', 'reports', 'steuerung', 'prozess', 'importer', 'schulung'];
 let _startAnfrage = null;   // ?anfrage=ID: nach dem Start diese Anfrage öffnen
 function merkeStartansicht() {
   try {
@@ -996,7 +996,7 @@ async function processAutoDrafts() {
 // ── ROUTING ──────────────────────────────────────────────────────────────────
 // Dashboard title differs by role: admins see "Dashboard (Alle)", others see "Meine Anfragen"
 function VIEW_TITLES(view) {
-  const map = { new:'Neue Bedarfsanfrage', multi:'Sammelanfrage', mine:'Meine Anfragen', all:'Alle Anfragen', detail:'Anfrage Details', importer:'Tabellen-Importer', reports:'Reports & Auswertungen', schulung:'Schulung', prozess:'Prozess', gemeinsame:'Gemeinsame Anfragen' };
+  const map = { new:'Neue Bedarfsanfrage', multi:'Sammelanfrage', mine:'Meine Anfragen', all:'Alle Anfragen', detail:'Anfrage Details', importer:'Tabellen-Importer', reports:'Reports & Auswertungen', steuerung:'Steuerung', schulung:'Schulung', prozess:'Prozess', gemeinsame:'Gemeinsame Anfragen' };
   if (view === 'dashboard') return canAccess('dashboard') ? 'Dashboard (Alle Anfragen)' : 'Meine Anfragen';
   return map[view] || view;
 }
@@ -1365,6 +1365,7 @@ function applyNavVisibility() {
     if (el) el.style.display = vis ? '' : 'none';
   };
   GATED_FEATURES.forEach(f => setVis(f, canAccess(f)));
+  setVis('steuerung', isAdmin());      // Controlling-Bericht nur für den Admin
   setVis('prozess', !!WERK.prozess);   // SHB und ZAI teilen sich die Modelle aus dem RMS (Prozesse/SHB)
   // new, multi, mine, schulung sind für alle sichtbar
 }
@@ -1373,6 +1374,7 @@ function navigate(view, id) {
   // Gated-Bereiche nur mit Zugriff betreten; sonst auf „Meine Anfragen" umleiten
   if (GATED_FEATURES.includes(view) && !canAccess(view)) view = 'mine';
   if (view === 'prozess' && !WERK.prozess) view = 'mine';
+  if (view === 'steuerung' && !isAdmin()) view = 'mine';
   // Always close panels of all split views when navigating
   ['mine','all','dashboard'].forEach(v => {
     $id('panel-' + v)?.classList.add('hidden');
@@ -1416,6 +1418,7 @@ function navigate(view, id) {
   else if (view === 'gemeinsame') initGemeinsame();
   else if (view === 'schulung')  initSchulung();
   else if (view === 'prozess')   initProzess();
+  else if (view === 'steuerung') initSteuerung();
   else if (view === 'detail' && id) renderDetail(id);
 }
 

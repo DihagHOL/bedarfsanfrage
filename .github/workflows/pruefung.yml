@@ -31,7 +31,7 @@ jobs:
       - name: Syntax aller JavaScript-Dateien
         run: |
           fehler=0
-          for f in app.js prozess.js sammelimport.js scripts/*.mjs tests/*.mjs; do
+          for f in app.js prozess.js sammelimport.js steuerung.js scripts/*.mjs tests/*.mjs; do
             node --check "$f" || fehler=1
           done
           exit $fehler
@@ -53,6 +53,9 @@ jobs:
 
       - name: Werke (SHB, ZAI)
         run: node tests/test-werke.mjs
+
+      - name: Steuerung (Kennzahlen für den Admin)
+        run: node tests/test-steuerung.mjs
 
       - name: Verdrahtung der Seite (Schrift, Veröffentlichung)
         run: node tests/seite.test.mjs
@@ -87,7 +90,7 @@ jobs:
       - name: Dateien der Seite zusammenstellen
         run: |
           mkdir _site
-          cp -r index.html CNAME app.js prozess.js sammelimport.js style.css assets js docs _site/
+          cp -r index.html CNAME app.js prozess.js sammelimport.js steuerung.js style.css assets js docs _site/
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9   # v5.0.0
         with:
