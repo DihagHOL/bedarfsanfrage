@@ -1475,7 +1475,9 @@ function renderStatusChips() {
   const el = $id('status-chips');
   if (!el) return;
 
-  const baseItems = allItems;
+  // Zähler und Volumen nur ab dem Produktivstart: Archiv-Anfragen stehen weiter in der Liste,
+  // zählen aber nicht mit (Denis, 07.12.2026). In Werken ohne Stichtag zählt alles.
+  const baseItems = allItems.filter(i => !istArchiv(i));
 
   // Count per status
   const counts = {};
@@ -1485,6 +1487,8 @@ function renderStatusChips() {
     counts[s] = (counts[s] || 0) + 1;
     total++;
   }
+  // Ein gewählter Status, den es nur im Archiv gibt, bleibt als Chip mit 0 stehen, damit der Filter abwählbar ist.
+  if (dashStatusFilter && !(dashStatusFilter in counts)) counts[dashStatusFilter] = 0;
 
   // Volume from filtered items only
   const filteredForVol = dashStatusFilter
@@ -1531,7 +1535,8 @@ function renderStatusChips() {
     </button>`;
   }).join('');
 
-  const vol = `<span class="sc-volume">${fmtEuro(volume)}<small>Volumen</small></span>`;
+  const abText = WERK.produktivAbText ? ` ab ${WERK.produktivAbText}` : '';
+  const vol = `<span class="sc-volume" title="${abText ? 'Zähler und Volumen ohne Archiv-Anfragen' : ''}">${fmtEuro(volume)}<small>Volumen${abText}</small></span>`;
   el.innerHTML = allChip + odChip + statusChips + vol;
   renderExtraFilters();
 }

@@ -84,6 +84,7 @@ pruefe(css.includes('.item-card.is-archiv') && css.includes('.archiv-trenner') &
 const schulung = app.slice(app.indexOf('function initSchulung()'), app.indexOf('// ── SAMMELANFRAGE (MULTI-POSITION WIZARD)'));
 pruefe(schulung.includes('Marke <b>Archiv</b>') && schulung.includes('Produktivbetrieb') && !schulung.includes('Zurücksetzen'), 'Schulung erklärt Archiv und Produktivbetrieb, ohne den alten Knopf Zurücksetzen');
 pruefe(!schulung.includes(String.fromCharCode(8211)), 'Schulung ohne Gedankenstriche');
+pruefe(app.includes('const baseItems = allItems.filter(i => !istArchiv(i));') && app.includes('<small>Volumen${abText}</small>'), 'Dashboard zählt Status und Volumen erst ab dem Produktivstart');
 pruefe(prozess.includes(`Produktivstart am ${A.PRODUKTIV_AB_TEXT}`) && prozess.includes(`Seit dem ${A.PRODUKTIV_AB_TEXT}`), 'Prozess-Seite nennt denselben Stichtag');
 
 console.log(fehler ? `${String.fromCharCode(10)}${fehler} Prüfung(en) fehlgeschlagen.` : `${String.fromCharCode(10)}Alle Prüfungen bestanden.`);
