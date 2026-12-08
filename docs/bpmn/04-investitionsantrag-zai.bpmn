@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="Definitions_investition" targetNamespace="https://bedarfsanfrage.dihag-extern.com/bpmn" exporter="DIHAG BPMN-Generator (scripts/bpmn/generate-bpmn.js)" exporterVersion="2.0">
+  <bpmn:collaboration id="Collab_investition">
+    <bpmn:participant id="P_Inv" name="DIHAG ZAI · Investitionsantrag" processRef="Process_Investitionsantrag_ZAI" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Investitionsantrag_ZAI" name="Investitionsantrag (ZAI)" isExecutable="false">
+    <bpmn:documentation>Investitionsantrag im Werk ZAI, erfasst in der Bedarfsanfrage-App (Reiter Investitionen) statt im Forms-Formular. Der Antragsteller ordnet die Investition ein (eigenständig nutzbare Anlage, wesentliche Verbesserung einer bestehenden Anlage, im Investitionsplan, Art der Investition), beschreibt sie, nennt Termine, vorgesehene Ausgaben und den Zahlungsplan und hängt die Amortisationsrechnung (Excel) und vorhandene Angebote an. Danach genehmigen nacheinander die Fachbereichsleitung der Abteilung, die Werkleitung und die kaufmännische Leitung, ab 10.000 € die Geschäftsführung, ab 25.000 € zusätzlich die Holding, zuletzt das Controlling. Das Controlling vergibt Investitions- und Anlagenummer. Jede Stufe bekommt die Genehmigung in Teams und per Mail. Lehnt eine Stufe ab, setzt der Ablauf Nicht genehmigt (Stufe) und schreibt dem Antragsteller. Nach der Genehmigung bestellt der Einkauf, der Antragsteller nimmt die Anlage ab. Vorlage ist der Ablauf in Eisenberg. Wer in ZAI die Stufen genehmigt, ist offen. Bis der Flow für ZAI steht, trägt der Admin die Entscheidungen in der App ein.
+Anwender-Ansicht: https://bedarfsanfrage.dihag-extern.com/?ansicht=prozess&amp;modell=investition
+Im Einklang mit den Richtlinien: Konzernfachregelung Prozessmanagement; ISMS-Richtlinie Aufbewahrungsfristen und -pflichten
+[[rms:policies=120,119]]</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_Inv">
+      <bpmn:lane id="LS" name="Antragsteller"><bpmn:flowNodeRef>S_start</bpmn:flowNodeRef><bpmn:flowNodeRef>S_erf</bpmn:flowNodeRef><bpmn:flowNodeRef>S_abn</bpmn:flowNodeRef><bpmn:flowNodeRef>S_end</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="LP" name="Bedarfsanfrage-App"><bpmn:flowNodeRef>P_save</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="LA" name="Power Automate (Flow Investitionsantrag ZAI)"><bpmn:flowNodeRef>A_fb</bpmn:flowNodeRef><bpmn:flowNodeRef>A_gw10</bpmn:flowNodeRef><bpmn:flowNodeRef>A_gw25</bpmn:flowNodeRef><bpmn:flowNodeRef>A_ok</bpmn:flowNodeRef><bpmn:flowNodeRef>A_ab</bpmn:flowNodeRef><bpmn:flowNodeRef>A_endAb</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="LF" name="Fachbereichsleitung"><bpmn:flowNodeRef>F_pruef</bpmn:flowNodeRef><bpmn:flowNodeRef>F_gw</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="LW" name="Werkleitung"><bpmn:flowNodeRef>W_pruef</bpmn:flowNodeRef><bpmn:flowNodeRef>W_gw</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="LK" name="Kaufmännische Leitung"><bpmn:flowNodeRef>K_pruef</bpmn:flowNodeRef><bpmn:flowNodeRef>K_gw</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="LG" name="Geschäftsführung"><bpmn:flowNodeRef>G_pruef</bpmn:flowNodeRef><bpmn:flowNodeRef>G_gw</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="LH" name="Holding"><bpmn:flowNodeRef>H_pruef</bpmn:flowNodeRef><bpmn:flowNodeRef>H_gw</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="LC" name="Controlling"><bpmn:flowNodeRef>C_pruef</bpmn:flowNodeRef><bpmn:flowNodeRef>C_gw</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="LE" name="Einkauf"><bpmn:flowNodeRef>E_best</bpmn:flowNodeRef></bpmn:lane>
+    </bpmn:laneSet>
+      <bpmn:startEvent id="S_start" name="Investition ist geplant"><bpmn:outgoing>Flow_S_start_S_erf</bpmn:outgoing></bpmn:startEvent>
+      <bpmn:userTask id="S_erf" name="Investitionsantrag in der App erfassen"><bpmn:incoming>Flow_S_start_S_erf</bpmn:incoming><bpmn:outgoing>Flow_S_erf_P_save</bpmn:outgoing></bpmn:userTask>
+      <bpmn:serviceTask id="P_save" name="Antrag mit Anlagen speichern"><bpmn:incoming>Flow_S_erf_P_save</bpmn:incoming><bpmn:outgoing>Flow_P_save_A_fb</bpmn:outgoing></bpmn:serviceTask>
+      <bpmn:serviceTask id="A_fb" name="Fachbereichsleitung bestimmen, um Freigabe bitten"><bpmn:incoming>Flow_P_save_A_fb</bpmn:incoming><bpmn:outgoing>Flow_A_fb_F_pruef</bpmn:outgoing></bpmn:serviceTask>
+      <bpmn:userTask id="F_pruef" name="Antrag fachlich prüfen"><bpmn:incoming>Flow_A_fb_F_pruef</bpmn:incoming><bpmn:outgoing>Flow_F_pruef_F_gw</bpmn:outgoing></bpmn:userTask>
+      <bpmn:exclusiveGateway id="F_gw" name="Von der Fachbereichsleitung genehmigt?"><bpmn:incoming>Flow_F_pruef_F_gw</bpmn:incoming><bpmn:outgoing>Flow_F_gw_W_pruef</bpmn:outgoing><bpmn:outgoing>Flow_F_gw_A_ab</bpmn:outgoing></bpmn:exclusiveGateway>
+      <bpmn:userTask id="W_pruef" name="Antrag für das Werk prüfen"><bpmn:incoming>Flow_F_gw_W_pruef</bpmn:incoming><bpmn:outgoing>Flow_W_pruef_W_gw</bpmn:outgoing></bpmn:userTask>
+      <bpmn:exclusiveGateway id="W_gw" name="Von der Werkleitung genehmigt?"><bpmn:incoming>Flow_W_pruef_W_gw</bpmn:incoming><bpmn:outgoing>Flow_W_gw_K_pruef</bpmn:outgoing><bpmn:outgoing>Flow_W_gw_A_ab</bpmn:outgoing></bpmn:exclusiveGateway>
+      <bpmn:userTask id="K_pruef" name="Wirtschaftlichkeit prüfen"><bpmn:incoming>Flow_W_gw_K_pruef</bpmn:incoming><bpmn:outgoing>Flow_K_pruef_K_gw</bpmn:outgoing></bpmn:userTask>
+      <bpmn:exclusiveGateway id="K_gw" name="Von der kaufmännischen Leitung genehmigt?"><bpmn:incoming>Flow_K_pruef_K_gw</bpmn:incoming><bpmn:outgoing>Flow_K_gw_A_gw10</bpmn:outgoing><bpmn:outgoing>Flow_K_gw_A_ab</bpmn:outgoing></bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="A_gw10" name="Ab 10.000 €?"><bpmn:incoming>Flow_K_gw_A_gw10</bpmn:incoming><bpmn:outgoing>Flow_A_gw10_G_pruef</bpmn:outgoing><bpmn:outgoing>Flow_A_gw10_C_pruef</bpmn:outgoing></bpmn:exclusiveGateway>
+      <bpmn:userTask id="G_pruef" name="Antrag prüfen"><bpmn:incoming>Flow_A_gw10_G_pruef</bpmn:incoming><bpmn:outgoing>Flow_G_pruef_G_gw</bpmn:outgoing></bpmn:userTask>
+      <bpmn:exclusiveGateway id="G_gw" name="Von der Geschäftsführung genehmigt?"><bpmn:incoming>Flow_G_pruef_G_gw</bpmn:incoming><bpmn:outgoing>Flow_G_gw_A_gw25</bpmn:outgoing><bpmn:outgoing>Flow_G_gw_A_ab</bpmn:outgoing></bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="A_gw25" name="Ab 25.000 €?"><bpmn:incoming>Flow_G_gw_A_gw25</bpmn:incoming><bpmn:outgoing>Flow_A_gw25_H_pruef</bpmn:outgoing><bpmn:outgoing>Flow_A_gw25_C_pruef</bpmn:outgoing></bpmn:exclusiveGateway>
+      <bpmn:userTask id="H_pruef" name="Antrag prüfen"><bpmn:incoming>Flow_A_gw25_H_pruef</bpmn:incoming><bpmn:outgoing>Flow_H_pruef_H_gw</bpmn:outgoing></bpmn:userTask>
+      <bpmn:exclusiveGateway id="H_gw" name="Von der Holding genehmigt?"><bpmn:incoming>Flow_H_pruef_H_gw</bpmn:incoming><bpmn:outgoing>Flow_H_gw_C_pruef</bpmn:outgoing><bpmn:outgoing>Flow_H_gw_A_ab</bpmn:outgoing></bpmn:exclusiveGateway>
+      <bpmn:userTask id="C_pruef" name="Prüfen, Investitions- und Anlagenummer vergeben"><bpmn:incoming>Flow_A_gw10_C_pruef</bpmn:incoming><bpmn:incoming>Flow_A_gw25_C_pruef</bpmn:incoming><bpmn:incoming>Flow_H_gw_C_pruef</bpmn:incoming><bpmn:outgoing>Flow_C_pruef_C_gw</bpmn:outgoing></bpmn:userTask>
+      <bpmn:exclusiveGateway id="C_gw" name="Vom Controlling genehmigt?"><bpmn:incoming>Flow_C_pruef_C_gw</bpmn:incoming><bpmn:outgoing>Flow_C_gw_A_ok</bpmn:outgoing><bpmn:outgoing>Flow_C_gw_A_ab</bpmn:outgoing></bpmn:exclusiveGateway>
+      <bpmn:serviceTask id="A_ok" name="Genehmigt setzen, Antragsteller und Einkauf benachrichtigen"><bpmn:incoming>Flow_C_gw_A_ok</bpmn:incoming><bpmn:outgoing>Flow_A_ok_E_best</bpmn:outgoing></bpmn:serviceTask>
+      <bpmn:userTask id="E_best" name="Bestellen und Bestellnummer eintragen"><bpmn:incoming>Flow_A_ok_E_best</bpmn:incoming><bpmn:outgoing>Flow_E_best_S_abn</bpmn:outgoing></bpmn:userTask>
+      <bpmn:userTask id="S_abn" name="Anlage abnehmen und Datum eintragen"><bpmn:incoming>Flow_E_best_S_abn</bpmn:incoming><bpmn:outgoing>Flow_S_abn_S_end</bpmn:outgoing></bpmn:userTask>
+      <bpmn:endEvent id="S_end" name="Investition abgeschlossen"><bpmn:incoming>Flow_S_abn_S_end</bpmn:incoming></bpmn:endEvent>
+      <bpmn:serviceTask id="A_ab" name="Nicht genehmigt setzen, Antragsteller benachrichtigen"><bpmn:incoming>Flow_F_gw_A_ab</bpmn:incoming><bpmn:incoming>Flow_W_gw_A_ab</bpmn:incoming><bpmn:incoming>Flow_K_gw_A_ab</bpmn:incoming><bpmn:incoming>Flow_G_gw_A_ab</bpmn:incoming><bpmn:incoming>Flow_H_gw_A_ab</bpmn:incoming><bpmn:incoming>Flow_C_gw_A_ab</bpmn:incoming><bpmn:outgoing>Flow_A_ab_A_endAb</bpmn:outgoing></bpmn:serviceTask>
+      <bpmn:endEvent id="A_endAb" name="Nicht genehmigt"><bpmn:incoming>Flow_A_ab_A_endAb</bpmn:incoming></bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_S_start_S_erf" sourceRef="S_start" targetRef="S_erf" />
+      <bpmn:sequenceFlow id="Flow_S_erf_P_save" sourceRef="S_erf" targetRef="P_save" />
+      <bpmn:sequenceFlow id="Flow_P_save_A_fb" sourceRef="P_save" targetRef="A_fb" />
+      <bpmn:sequenceFlow id="Flow_A_fb_F_pruef" sourceRef="A_fb" targetRef="F_pruef" />
+      <bpmn:sequenceFlow id="Flow_F_pruef_F_gw" sourceRef="F_pruef" targetRef="F_gw" />
+      <bpmn:sequenceFlow id="Flow_F_gw_W_pruef" sourceRef="F_gw" targetRef="W_pruef" name="ja" />
+      <bpmn:sequenceFlow id="Flow_F_gw_A_ab" sourceRef="F_gw" targetRef="A_ab" name="nein" />
+      <bpmn:sequenceFlow id="Flow_W_pruef_W_gw" sourceRef="W_pruef" targetRef="W_gw" />
+      <bpmn:sequenceFlow id="Flow_W_gw_K_pruef" sourceRef="W_gw" targetRef="K_pruef" name="ja" />
+      <bpmn:sequenceFlow id="Flow_W_gw_A_ab" sourceRef="W_gw" targetRef="A_ab" name="nein" />
+      <bpmn:sequenceFlow id="Flow_K_pruef_K_gw" sourceRef="K_pruef" targetRef="K_gw" />
+      <bpmn:sequenceFlow id="Flow_K_gw_A_gw10" sourceRef="K_gw" targetRef="A_gw10" name="ja" />
+      <bpmn:sequenceFlow id="Flow_K_gw_A_ab" sourceRef="K_gw" targetRef="A_ab" name="nein" />
+      <bpmn:sequenceFlow id="Flow_A_gw10_G_pruef" sourceRef="A_gw10" targetRef="G_pruef" name="ja" />
+      <bpmn:sequenceFlow id="Flow_A_gw10_C_pruef" sourceRef="A_gw10" targetRef="C_pruef" name="nein" />
+      <bpmn:sequenceFlow id="Flow_G_pruef_G_gw" sourceRef="G_pruef" targetRef="G_gw" />
+      <bpmn:sequenceFlow id="Flow_G_gw_A_gw25" sourceRef="G_gw" targetRef="A_gw25" name="ja" />
+      <bpmn:sequenceFlow id="Flow_G_gw_A_ab" sourceRef="G_gw" targetRef="A_ab" name="nein" />
+      <bpmn:sequenceFlow id="Flow_A_gw25_H_pruef" sourceRef="A_gw25" targetRef="H_pruef" name="ja" />
+      <bpmn:sequenceFlow id="Flow_A_gw25_C_pruef" sourceRef="A_gw25" targetRef="C_pruef" name="nein" />
+      <bpmn:sequenceFlow id="Flow_H_pruef_H_gw" sourceRef="H_pruef" targetRef="H_gw" />
+      <bpmn:sequenceFlow id="Flow_H_gw_C_pruef" sourceRef="H_gw" targetRef="C_pruef" name="ja" />
+      <bpmn:sequenceFlow id="Flow_H_gw_A_ab" sourceRef="H_gw" targetRef="A_ab" name="nein" />
+      <bpmn:sequenceFlow id="Flow_C_pruef_C_gw" sourceRef="C_pruef" targetRef="C_gw" />
+      <bpmn:sequenceFlow id="Flow_C_gw_A_ok" sourceRef="C_gw" targetRef="A_ok" name="ja" />
+      <bpmn:sequenceFlow id="Flow_C_gw_A_ab" sourceRef="C_gw" targetRef="A_ab" name="nein" />
+      <bpmn:sequenceFlow id="Flow_A_ok_E_best" sourceRef="A_ok" targetRef="E_best" />
+      <bpmn:sequenceFlow id="Flow_E_best_S_abn" sourceRef="E_best" targetRef="S_abn" />
+      <bpmn:sequenceFlow id="Flow_S_abn_S_end" sourceRef="S_abn" targetRef="S_end" />
+      <bpmn:sequenceFlow id="Flow_A_ab_A_endAb" sourceRef="A_ab" targetRef="A_endAb" />
+      <bpmn:textAnnotation id="An_erf"><bpmn:text>Pflicht: Abteilung, Einordnung, Art der Investition, Bezeichnung, Beschreibung, Termine, Ausgaben, Amortisationsrechnung (Excel). Angebot, wenn vorhanden.</bpmn:text></bpmn:textAnnotation>
+      <bpmn:association id="Assoc_An_erf" associationDirection="None" sourceRef="S_erf" targetRef="An_erf" />
+      <bpmn:textAnnotation id="An_fb"><bpmn:text>Setzt je Stufe den Status In Genehmigung und schickt die Genehmigung in Teams und per Mail. Wer in ZAI genehmigt, ist noch offen.</bpmn:text></bpmn:textAnnotation>
+      <bpmn:association id="Assoc_An_fb" associationDirection="None" sourceRef="A_fb" targetRef="An_fb" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_investition">
+    <bpmndi:BPMNPlane id="Plane_investition" bpmnElement="Collab_investition">
+      <bpmndi:BPMNShape id="P_Inv_di" bpmnElement="P_Inv" isHorizontal="true" bioc:stroke="#1A2644" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#1A2644"><dc:Bounds x="100" y="60" width="3850" height="1640" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LS_di" bpmnElement="LS" isHorizontal="true" bioc:stroke="#C2410C" bioc:fill="#FFF8F1" color:background-color="#FFF8F1" color:border-color="#C2410C"><dc:Bounds x="130" y="60" width="3820" height="260" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LP_di" bpmnElement="LP" isHorizontal="true" bioc:stroke="#1A2644" bioc:fill="#F3F6FB" color:background-color="#F3F6FB" color:border-color="#1A2644"><dc:Bounds x="130" y="320" width="3820" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LA_di" bpmnElement="LA" isHorizontal="true" bioc:stroke="#17509E" bioc:fill="#F3F8FE" color:background-color="#F3F8FE" color:border-color="#17509E"><dc:Bounds x="130" y="460" width="3820" height="260" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LF_di" bpmnElement="LF" isHorizontal="true" bioc:stroke="#C2410C" bioc:fill="#FFF8F1" color:background-color="#FFF8F1" color:border-color="#C2410C"><dc:Bounds x="130" y="720" width="3820" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LW_di" bpmnElement="LW" isHorizontal="true" bioc:stroke="#C2410C" bioc:fill="#FFF8F1" color:background-color="#FFF8F1" color:border-color="#C2410C"><dc:Bounds x="130" y="860" width="3820" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LK_di" bpmnElement="LK" isHorizontal="true" bioc:stroke="#C2410C" bioc:fill="#FFF8F1" color:background-color="#FFF8F1" color:border-color="#C2410C"><dc:Bounds x="130" y="1000" width="3820" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LG_di" bpmnElement="LG" isHorizontal="true" bioc:stroke="#C2410C" bioc:fill="#FFF8F1" color:background-color="#FFF8F1" color:border-color="#C2410C"><dc:Bounds x="130" y="1140" width="3820" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LH_di" bpmnElement="LH" isHorizontal="true" bioc:stroke="#C2410C" bioc:fill="#FFF8F1" color:background-color="#FFF8F1" color:border-color="#C2410C"><dc:Bounds x="130" y="1280" width="3820" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LC_di" bpmnElement="LC" isHorizontal="true" bioc:stroke="#C2410C" bioc:fill="#FFF8F1" color:background-color="#FFF8F1" color:border-color="#C2410C"><dc:Bounds x="130" y="1420" width="3820" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LE_di" bpmnElement="LE" isHorizontal="true" bioc:stroke="#C2410C" bioc:fill="#FFF8F1" color:background-color="#FFF8F1" color:border-color="#C2410C"><dc:Bounds x="130" y="1560" width="3820" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_start_di" bpmnElement="S_start" bioc:stroke="#1E7B3A" bioc:fill="#DDF3E4" color:background-color="#DDF3E4" color:border-color="#1E7B3A"><dc:Bounds x="247" y="112" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="205" y="153" width="120" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_erf_di" bpmnElement="S_erf" bioc:stroke="#C2410C" bioc:fill="#FFE3C8" color:background-color="#FFE3C8" color:border-color="#C2410C"><dc:Bounds x="369" y="88" width="132" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P_save_di" bpmnElement="P_save" bioc:stroke="#1A2644" bioc:fill="#DCE5F2" color:background-color="#DCE5F2" color:border-color="#1A2644"><dc:Bounds x="539" y="348" width="132" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_fb_di" bpmnElement="A_fb" bioc:stroke="#17509E" bioc:fill="#D8E8F8" color:background-color="#D8E8F8" color:border-color="#17509E"><dc:Bounds x="709" y="488" width="132" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="F_pruef_di" bpmnElement="F_pruef" bioc:stroke="#C2410C" bioc:fill="#FFE3C8" color:background-color="#FFE3C8" color:border-color="#C2410C"><dc:Bounds x="879" y="748" width="132" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="F_gw_di" bpmnElement="F_gw" isMarkerVisible="true" bioc:stroke="#8A6100" bioc:fill="#FFF8DB" color:background-color="#FFF8DB" color:border-color="#8A6100"><dc:Bounds x="1090" y="765" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1015" y="720" width="96" height="41" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="W_pruef_di" bpmnElement="W_pruef" bioc:stroke="#C2410C" bioc:fill="#FFE3C8" color:background-color="#FFE3C8" color:border-color="#C2410C"><dc:Bounds x="1219" y="888" width="132" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="W_gw_di" bpmnElement="W_gw" isMarkerVisible="true" bioc:stroke="#8A6100" bioc:fill="#FFF8DB" color:background-color="#FFF8DB" color:border-color="#8A6100"><dc:Bounds x="1430" y="905" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1355" y="873" width="96" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_pruef_di" bpmnElement="K_pruef" bioc:stroke="#C2410C" bioc:fill="#FFE3C8" color:background-color="#FFE3C8" color:border-color="#C2410C"><dc:Bounds x="1559" y="1028" width="132" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_gw_di" bpmnElement="K_gw" isMarkerVisible="true" bioc:stroke="#8A6100" bioc:fill="#FFF8DB" color:background-color="#FFF8DB" color:border-color="#8A6100"><dc:Bounds x="1770" y="1045" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1695" y="1000" width="96" height="41" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_gw10_di" bpmnElement="A_gw10" isMarkerVisible="true" bioc:stroke="#8A6100" bioc:fill="#FFF8DB" color:background-color="#FFF8DB" color:border-color="#8A6100"><dc:Bounds x="1940" y="505" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1865" y="486" width="96" height="15" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_pruef_di" bpmnElement="G_pruef" bioc:stroke="#C2410C" bioc:fill="#FFE3C8" color:background-color="#FFE3C8" color:border-color="#C2410C"><dc:Bounds x="2069" y="1168" width="132" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_gw_di" bpmnElement="G_gw" isMarkerVisible="true" bioc:stroke="#8A6100" bioc:fill="#FFF8DB" color:background-color="#FFF8DB" color:border-color="#8A6100"><dc:Bounds x="2280" y="1185" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="2205" y="1140" width="96" height="41" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_gw25_di" bpmnElement="A_gw25" isMarkerVisible="true" bioc:stroke="#8A6100" bioc:fill="#FFF8DB" color:background-color="#FFF8DB" color:border-color="#8A6100"><dc:Bounds x="2450" y="505" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="2375" y="486" width="96" height="15" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="H_pruef_di" bpmnElement="H_pruef" bioc:stroke="#C2410C" bioc:fill="#FFE3C8" color:background-color="#FFE3C8" color:border-color="#C2410C"><dc:Bounds x="2579" y="1308" width="132" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="H_gw_di" bpmnElement="H_gw" isMarkerVisible="true" bioc:stroke="#8A6100" bioc:fill="#FFF8DB" color:background-color="#FFF8DB" color:border-color="#8A6100"><dc:Bounds x="2790" y="1325" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="2715" y="1293" width="96" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_pruef_di" bpmnElement="C_pruef" bioc:stroke="#C2410C" bioc:fill="#FFE3C8" color:background-color="#FFE3C8" color:border-color="#C2410C"><dc:Bounds x="2919" y="1448" width="132" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_gw_di" bpmnElement="C_gw" isMarkerVisible="true" bioc:stroke="#8A6100" bioc:fill="#FFF8DB" color:background-color="#FFF8DB" color:border-color="#8A6100"><dc:Bounds x="3130" y="1465" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="3055" y="1433" width="96" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_ok_di" bpmnElement="A_ok" bioc:stroke="#17509E" bioc:fill="#D8E8F8" color:background-color="#D8E8F8" color:border-color="#17509E"><dc:Bounds x="3259" y="488" width="132" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_best_di" bpmnElement="E_best" bioc:stroke="#C2410C" bioc:fill="#FFE3C8" color:background-color="#FFE3C8" color:border-color="#C2410C"><dc:Bounds x="3429" y="1588" width="132" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_abn_di" bpmnElement="S_abn" bioc:stroke="#C2410C" bioc:fill="#FFE3C8" color:background-color="#FFE3C8" color:border-color="#C2410C"><dc:Bounds x="3599" y="88" width="132" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_end_di" bpmnElement="S_end" bioc:stroke="#1E7B3A" bioc:fill="#DDF3E4" color:background-color="#DDF3E4" color:border-color="#1E7B3A"><dc:Bounds x="3817" y="112" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="3775" y="153" width="120" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_ab_di" bpmnElement="A_ab" bioc:stroke="#17509E" bioc:fill="#D8E8F8" color:background-color="#D8E8F8" color:border-color="#17509E"><dc:Bounds x="3259" y="608" width="132" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_endAb_di" bpmnElement="A_endAb" bioc:stroke="#B42318" bioc:fill="#FDE2E1" color:background-color="#FDE2E1" color:border-color="#B42318"><dc:Bounds x="3477" y="632" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="3435" y="673" width="120" height="15" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_S_start_S_erf_di" bpmnElement="Flow_S_start_S_erf"><di:waypoint x="283" y="130" /><di:waypoint x="369" y="130" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S_erf_P_save_di" bpmnElement="Flow_S_erf_P_save"><di:waypoint x="501" y="130" /><di:waypoint x="520" y="130" /><di:waypoint x="520" y="390" /><di:waypoint x="539" y="390" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P_save_A_fb_di" bpmnElement="Flow_P_save_A_fb"><di:waypoint x="671" y="390" /><di:waypoint x="690" y="390" /><di:waypoint x="690" y="530" /><di:waypoint x="709" y="530" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_A_fb_F_pruef_di" bpmnElement="Flow_A_fb_F_pruef"><di:waypoint x="841" y="530" /><di:waypoint x="860" y="530" /><di:waypoint x="860" y="790" /><di:waypoint x="879" y="790" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_F_pruef_F_gw_di" bpmnElement="Flow_F_pruef_F_gw"><di:waypoint x="1011" y="790" /><di:waypoint x="1090" y="790" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_F_gw_W_pruef_di" bpmnElement="Flow_F_gw_W_pruef"><di:waypoint x="1115" y="815" /><di:waypoint x="1115" y="930" /><di:waypoint x="1219" y="930" /><bpmndi:BPMNLabel><dc:Bounds x="1123" y="913" width="25" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_F_gw_A_ab_di" bpmnElement="Flow_F_gw_A_ab"><di:waypoint x="1115" y="765" /><di:waypoint x="1115" y="650" /><di:waypoint x="3259" y="650" /><bpmndi:BPMNLabel><dc:Bounds x="1123" y="633" width="38" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_W_pruef_W_gw_di" bpmnElement="Flow_W_pruef_W_gw"><di:waypoint x="1351" y="930" /><di:waypoint x="1430" y="930" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_W_gw_K_pruef_di" bpmnElement="Flow_W_gw_K_pruef"><di:waypoint x="1455" y="955" /><di:waypoint x="1455" y="1070" /><di:waypoint x="1559" y="1070" /><bpmndi:BPMNLabel><dc:Bounds x="1463" y="1053" width="25" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_W_gw_A_ab_di" bpmnElement="Flow_W_gw_A_ab"><di:waypoint x="1455" y="905" /><di:waypoint x="1455" y="650" /><di:waypoint x="3259" y="650" /><bpmndi:BPMNLabel><dc:Bounds x="1463" y="633" width="38" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K_pruef_K_gw_di" bpmnElement="Flow_K_pruef_K_gw"><di:waypoint x="1691" y="1070" /><di:waypoint x="1770" y="1070" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K_gw_A_gw10_di" bpmnElement="Flow_K_gw_A_gw10"><di:waypoint x="1795" y="1045" /><di:waypoint x="1795" y="530" /><di:waypoint x="1940" y="530" /><bpmndi:BPMNLabel><dc:Bounds x="1803" y="513" width="25" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K_gw_A_ab_di" bpmnElement="Flow_K_gw_A_ab"><di:waypoint x="1795" y="1045" /><di:waypoint x="1795" y="650" /><di:waypoint x="3259" y="650" /><bpmndi:BPMNLabel><dc:Bounds x="1803" y="633" width="38" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_A_gw10_G_pruef_di" bpmnElement="Flow_A_gw10_G_pruef"><di:waypoint x="1965" y="555" /><di:waypoint x="1965" y="1210" /><di:waypoint x="2069" y="1210" /><bpmndi:BPMNLabel><dc:Bounds x="1973" y="1193" width="25" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_A_gw10_C_pruef_di" bpmnElement="Flow_A_gw10_C_pruef"><di:waypoint x="1965" y="555" /><di:waypoint x="1965" y="1560" /><di:waypoint x="2985" y="1560" /><di:waypoint x="2985" y="1532" /><bpmndi:BPMNLabel><dc:Bounds x="1973" y="1543" width="38" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G_pruef_G_gw_di" bpmnElement="Flow_G_pruef_G_gw"><di:waypoint x="2201" y="1210" /><di:waypoint x="2280" y="1210" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G_gw_A_gw25_di" bpmnElement="Flow_G_gw_A_gw25"><di:waypoint x="2305" y="1185" /><di:waypoint x="2305" y="530" /><di:waypoint x="2450" y="530" /><bpmndi:BPMNLabel><dc:Bounds x="2313" y="513" width="25" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G_gw_A_ab_di" bpmnElement="Flow_G_gw_A_ab"><di:waypoint x="2305" y="1185" /><di:waypoint x="2305" y="650" /><di:waypoint x="3259" y="650" /><bpmndi:BPMNLabel><dc:Bounds x="2313" y="633" width="38" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_A_gw25_H_pruef_di" bpmnElement="Flow_A_gw25_H_pruef"><di:waypoint x="2475" y="555" /><di:waypoint x="2475" y="1350" /><di:waypoint x="2579" y="1350" /><bpmndi:BPMNLabel><dc:Bounds x="2483" y="1333" width="25" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_A_gw25_C_pruef_di" bpmnElement="Flow_A_gw25_C_pruef"><di:waypoint x="2475" y="555" /><di:waypoint x="2475" y="1560" /><di:waypoint x="2985" y="1560" /><di:waypoint x="2985" y="1532" /><bpmndi:BPMNLabel><dc:Bounds x="2483" y="1543" width="38" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H_pruef_H_gw_di" bpmnElement="Flow_H_pruef_H_gw"><di:waypoint x="2711" y="1350" /><di:waypoint x="2790" y="1350" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H_gw_C_pruef_di" bpmnElement="Flow_H_gw_C_pruef"><di:waypoint x="2815" y="1375" /><di:waypoint x="2815" y="1490" /><di:waypoint x="2919" y="1490" /><bpmndi:BPMNLabel><dc:Bounds x="2823" y="1473" width="25" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H_gw_A_ab_di" bpmnElement="Flow_H_gw_A_ab"><di:waypoint x="2815" y="1325" /><di:waypoint x="2815" y="650" /><di:waypoint x="3259" y="650" /><bpmndi:BPMNLabel><dc:Bounds x="2823" y="633" width="38" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C_pruef_C_gw_di" bpmnElement="Flow_C_pruef_C_gw"><di:waypoint x="3051" y="1490" /><di:waypoint x="3130" y="1490" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C_gw_A_ok_di" bpmnElement="Flow_C_gw_A_ok"><di:waypoint x="3155" y="1465" /><di:waypoint x="3155" y="530" /><di:waypoint x="3259" y="530" /><bpmndi:BPMNLabel><dc:Bounds x="3163" y="513" width="25" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C_gw_A_ab_di" bpmnElement="Flow_C_gw_A_ab"><di:waypoint x="3155" y="1465" /><di:waypoint x="3155" y="650" /><di:waypoint x="3259" y="650" /><bpmndi:BPMNLabel><dc:Bounds x="3163" y="633" width="38" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_A_ok_E_best_di" bpmnElement="Flow_A_ok_E_best"><di:waypoint x="3391" y="530" /><di:waypoint x="3410" y="530" /><di:waypoint x="3410" y="1630" /><di:waypoint x="3429" y="1630" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_E_best_S_abn_di" bpmnElement="Flow_E_best_S_abn"><di:waypoint x="3561" y="1630" /><di:waypoint x="3580" y="1630" /><di:waypoint x="3580" y="130" /><di:waypoint x="3599" y="130" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S_abn_S_end_di" bpmnElement="Flow_S_abn_S_end"><di:waypoint x="3731" y="130" /><di:waypoint x="3817" y="130" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_A_ab_A_endAb_di" bpmnElement="Flow_A_ab_A_endAb"><di:waypoint x="3391" y="650" /><di:waypoint x="3477" y="650" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="An_erf_di" bpmnElement="An_erf" bioc:stroke="#6B7280" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#6B7280"><dc:Bounds x="360" y="200" width="190" height="100" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_An_erf_di" bpmnElement="Assoc_An_erf"><di:waypoint x="435" y="172" /><di:waypoint x="435" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="An_fb_di" bpmnElement="An_fb" bioc:stroke="#6B7280" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#6B7280"><dc:Bounds x="700" y="600" width="170" height="100" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_An_fb_di" bpmnElement="Assoc_An_fb"><di:waypoint x="775" y="572" /><di:waypoint x="775" y="600" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -33,6 +33,8 @@
         "119",
         "111"
       ],
+      "werke": [],
+      "nurAdmin": false,
       "itemId": "01NH6NP5DKYW2SVIV5G5BJOOUWU6PPLIYV"
     },
     {
@@ -50,6 +52,8 @@
         "120",
         "119"
       ],
+      "werke": [],
+      "nurAdmin": false,
       "itemId": "01NH6NP5HUHMSE6LKN6FBZHNXAX5S2VXPO"
     },
     {
@@ -67,6 +71,8 @@
         "120",
         "119"
       ],
+      "werke": [],
+      "nurAdmin": false,
       "itemId": "01NH6NP5CT3ID7HZMK4JBYSAHRU34JWGMB"
     },
     {
@@ -84,6 +90,8 @@
         "120",
         "119"
       ],
+      "werke": [],
+      "nurAdmin": false,
       "itemId": "01NH6NP5AOD65CF4LUVRCLFWHE6BBQWOI4"
     },
     {
@@ -101,7 +109,30 @@
         "120",
         "111"
       ],
+      "werke": [],
+      "nurAdmin": false,
       "itemId": "01NH6NP5DFYDNIEQOLAJHZNZT3627RDOSI"
+    },
+    {
+      "key": "investition",
+      "name": "Investitionsantrag (ZAI)",
+      "kennung": "Process_Investitionsantrag_ZAI",
+      "datei": "docs/bpmn/04-investitionsantrag-zai.bpmn",
+      "rmsDatei": "Investitionsantrag-ZAI.bpmn",
+      "tab": "investition",
+      "haupt": true,
+      "von": "",
+      "unter": [],
+      "neben": [],
+      "policies": [
+        "120",
+        "119"
+      ],
+      "werke": [
+        "zai"
+      ],
+      "nurAdmin": true,
+      "itemId": ""
     }
   ]
 }

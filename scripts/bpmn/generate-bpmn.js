@@ -466,7 +466,113 @@ const AUTOENTWURF = {
   messages: [],
 };
 
-const MODELLE = [HAUPT, ERFASSEN, PRUEFEN, FREIGABE, AUTOENTWURF];
+/* Investitionsantrag ZAI. Vorlage ist der Ablauf in Eisenberg (Formular „Investitionsantrag“,
+   Liste auf gruppe_eisenberg, Flow „Investitionsantrag“): Fachbereichsleitung je Abteilung,
+   Werkleitung, kaufmännische Leitung, ab 10.000 € Geschäftsführung, ab 25.000 € Holding,
+   zuletzt Controlling. Wer in ZAI welche Stufe genehmigt, ist noch offen (Denis, 08.12.2026). */
+const INVESTITION = {
+  key: 'investition', file: '04-investitionsantrag-zai.bpmn', rmsDatei: 'Investitionsantrag-ZAI.bpmn', tab: 'investition', haupt: true,
+  werke: ['zai'], nurAdmin: true,
+  name: 'Investitionsantrag (ZAI)',
+  kennung: 'Process_Investitionsantrag_ZAI',
+  policies: ['120', '119'],
+  doku: 'Investitionsantrag im Werk ZAI, erfasst in der Bedarfsanfrage-App (Reiter Investitionen) statt '
+      + 'im Forms-Formular. Der Antragsteller ordnet die Investition ein (eigenständig nutzbare Anlage, '
+      + 'wesentliche Verbesserung einer bestehenden Anlage, im Investitionsplan, Art der Investition), '
+      + 'beschreibt sie, nennt Termine, vorgesehene Ausgaben und den Zahlungsplan und hängt die '
+      + 'Amortisationsrechnung (Excel) und vorhandene Angebote an. Danach genehmigen nacheinander die '
+      + 'Fachbereichsleitung der Abteilung, die Werkleitung und die kaufmännische Leitung, ab 10.000 € die '
+      + 'Geschäftsführung, ab 25.000 € zusätzlich die Holding, zuletzt das Controlling. Das Controlling '
+      + 'vergibt Investitions- und Anlagenummer. Jede Stufe bekommt die Genehmigung in Teams und per Mail. '
+      + 'Lehnt eine Stufe ab, setzt der Ablauf Nicht genehmigt (Stufe) und schreibt dem Antragsteller. Nach '
+      + 'der Genehmigung bestellt der Einkauf, der Antragsteller nimmt die Anlage ab. Vorlage ist der '
+      + 'Ablauf in Eisenberg. Wer in ZAI die Stufen genehmigt, ist offen. Bis der Flow für ZAI steht, '
+      + 'trägt der Admin die Entscheidungen in der App ein.',
+  pools: [
+    {
+      id: 'P_Inv', name: 'DIHAG ZAI · Investitionsantrag', main: true,
+      lanes: [
+        { id: 'LS', name: 'Antragsteller', actor: 'mensch' },
+        { id: 'LP', name: 'Bedarfsanfrage-App', actor: 'app' },
+        { id: 'LA', name: 'Power Automate (Flow Investitionsantrag ZAI)', actor: 'auto' },
+        { id: 'LF', name: 'Fachbereichsleitung', actor: 'mensch' },
+        { id: 'LW', name: 'Werkleitung', actor: 'mensch' },
+        { id: 'LK', name: 'Kaufmännische Leitung', actor: 'mensch' },
+        { id: 'LG', name: 'Geschäftsführung', actor: 'mensch' },
+        { id: 'LH', name: 'Holding', actor: 'mensch' },
+        { id: 'LC', name: 'Controlling', actor: 'mensch' },
+        { id: 'LE', name: 'Einkauf', actor: 'mensch' },
+      ],
+      nodes: [
+        { id: 'S_start', k: 'start', n: 'Investition ist geplant', lane: 'LS', c: 0, r: 0 },
+        { id: 'S_erf', k: 'user', n: 'Investitionsantrag in der App erfassen', lane: 'LS', c: 1, r: 0 },
+        { id: 'P_save', k: 'service', n: 'Antrag mit Anlagen speichern', lane: 'LP', c: 2, r: 0 },
+        { id: 'A_fb', k: 'service', n: 'Fachbereichsleitung bestimmen, um Freigabe bitten', lane: 'LA', c: 3, r: 0 },
+        { id: 'F_pruef', k: 'user', n: 'Antrag fachlich prüfen', lane: 'LF', c: 4, r: 0 },
+        { id: 'F_gw', k: 'gw', n: 'Von der Fachbereichsleitung genehmigt?', lane: 'LF', c: 5, r: 0 },
+        { id: 'W_pruef', k: 'user', n: 'Antrag für das Werk prüfen', lane: 'LW', c: 6, r: 0 },
+        { id: 'W_gw', k: 'gw', n: 'Von der Werkleitung genehmigt?', lane: 'LW', c: 7, r: 0 },
+        { id: 'K_pruef', k: 'user', n: 'Wirtschaftlichkeit prüfen', lane: 'LK', c: 8, r: 0 },
+        { id: 'K_gw', k: 'gw', n: 'Von der kaufmännischen Leitung genehmigt?', lane: 'LK', c: 9, r: 0 },
+        { id: 'A_gw10', k: 'gw', n: 'Ab 10.000 €?', lane: 'LA', c: 10, r: 0 },
+        { id: 'G_pruef', k: 'user', n: 'Antrag prüfen', lane: 'LG', c: 11, r: 0 },
+        { id: 'G_gw', k: 'gw', n: 'Von der Geschäftsführung genehmigt?', lane: 'LG', c: 12, r: 0 },
+        { id: 'A_gw25', k: 'gw', n: 'Ab 25.000 €?', lane: 'LA', c: 13, r: 0 },
+        { id: 'H_pruef', k: 'user', n: 'Antrag prüfen', lane: 'LH', c: 14, r: 0 },
+        { id: 'H_gw', k: 'gw', n: 'Von der Holding genehmigt?', lane: 'LH', c: 15, r: 0 },
+        { id: 'C_pruef', k: 'user', n: 'Prüfen, Investitions- und Anlagenummer vergeben', lane: 'LC', c: 16, r: 0 },
+        { id: 'C_gw', k: 'gw', n: 'Vom Controlling genehmigt?', lane: 'LC', c: 17, r: 0 },
+        { id: 'A_ok', k: 'service', n: 'Genehmigt setzen, Antragsteller und Einkauf benachrichtigen', lane: 'LA', c: 18, r: 0 },
+        { id: 'E_best', k: 'user', n: 'Bestellen und Bestellnummer eintragen', lane: 'LE', c: 19, r: 0 },
+        { id: 'S_abn', k: 'user', n: 'Anlage abnehmen und Datum eintragen', lane: 'LS', c: 20, r: 0 },
+        { id: 'S_end', k: 'end', n: 'Investition abgeschlossen', lane: 'LS', c: 21, r: 0 },
+        { id: 'A_ab', k: 'service', n: 'Nicht genehmigt setzen, Antragsteller benachrichtigen', lane: 'LA', c: 18, r: 1 },
+        { id: 'A_endAb', k: 'end', n: 'Nicht genehmigt', lane: 'LA', c: 19, r: 1, tone: 'err' },
+      ],
+      flows: [
+        F('S_start', 'S_erf'),
+        F('S_erf', 'P_save'),
+        F('P_save', 'A_fb'),
+        F('A_fb', 'F_pruef'),
+        F('F_pruef', 'F_gw'),
+        F('F_gw', 'W_pruef', 'ja'),
+        F('F_gw', 'A_ab', 'nein'),
+        F('W_pruef', 'W_gw'),
+        F('W_gw', 'K_pruef', 'ja'),
+        F('W_gw', 'A_ab', 'nein'),
+        F('K_pruef', 'K_gw'),
+        F('K_gw', 'A_gw10', 'ja'),
+        F('K_gw', 'A_ab', 'nein'),
+        F('A_gw10', 'G_pruef', 'ja'),
+        F('A_gw10', 'C_pruef', 'nein', { via: 'below' }),
+        F('G_pruef', 'G_gw'),
+        F('G_gw', 'A_gw25', 'ja'),
+        F('G_gw', 'A_ab', 'nein'),
+        F('A_gw25', 'H_pruef', 'ja'),
+        F('A_gw25', 'C_pruef', 'nein', { via: 'below' }),
+        F('H_pruef', 'H_gw'),
+        F('H_gw', 'C_pruef', 'ja'),
+        F('H_gw', 'A_ab', 'nein'),
+        F('C_pruef', 'C_gw'),
+        F('C_gw', 'A_ok', 'ja'),
+        F('C_gw', 'A_ab', 'nein'),
+        F('A_ok', 'E_best'),
+        F('E_best', 'S_abn'),
+        F('S_abn', 'S_end'),
+        F('A_ab', 'A_endAb'),
+      ],
+      annotations: [
+        { id: 'An_erf', of: 'S_erf', lane: 'LS', c: 1, r: 1, w: 190, h: 100,
+          text: 'Pflicht: Abteilung, Einordnung, Art der Investition, Bezeichnung, Beschreibung, Termine, Ausgaben, Amortisationsrechnung (Excel). Angebot, wenn vorhanden.' },
+        { id: 'An_fb', of: 'A_fb', lane: 'LA', c: 3, r: 1, w: 170, h: 100,
+          text: 'Setzt je Stufe den Status In Genehmigung und schickt die Genehmigung in Teams und per Mail. Wer in ZAI genehmigt, ist noch offen.' },
+      ],
+    },
+  ],
+  messages: [],
+};
+
+const MODELLE = [HAUPT, ERFASSEN, PRUEFEN, FREIGABE, AUTOENTWURF, INVESTITION];
 const BY_KEY = Object.fromEntries(MODELLE.map(m => [m.key, m]));
 
 /* ═════════════════════════════════════════════════════════════════════════
@@ -892,6 +998,8 @@ if (require.main === module) {
       unter: (m.pools.find(p => !p.blackbox).nodes || []).filter(n => n.k === 'call').map(n => n.ref),
       neben: m.neben || [],
       policies: m.policies || [],
+      werke: m.werke || [],
+      nurAdmin: !!m.nurAdmin,
       itemId: (rms.modelle && rms.modelle[m.key]) || '',
     })),
   };

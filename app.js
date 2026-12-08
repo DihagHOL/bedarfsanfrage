@@ -16,7 +16,7 @@ const WERKE = {
   shb: { key: 'shb', name: 'SHB', site: 'dihag.sharepoint.com:/sites/gruppe_shb', domains: ['shb-guss.de'],
          stammdaten: true, prozess: true, produktivAb: '2026-11-16T00:00:00+01:00', produktivAbText: '16.11.2026' },
   zai: { key: 'zai', name: 'ZAI', site: 'dihag.sharepoint.com:/sites/gruppe_zaigler', domains: ['dihag-zaigler.com'],
-         stammdaten: false, prozess: true, produktivAb: null, produktivAbText: '' },
+         stammdaten: false, prozess: true, investition: true, produktivAb: null, produktivAbText: '' },
 };
 const WERK_STANDARD   = 'shb';           // für alle Domänen ohne eigenes Werk
 const HOLDING_DOMAINS = ['dihag.com'];   // diese Konten können zusätzlich in anderen Werken arbeiten
@@ -565,7 +565,7 @@ async function bootDone() {
 // Direktlink auf einen Reiter, etwa die „Anwender-Ansicht" aus einem RMS-Modell:
 // ?ansicht=prozess&modell=freigabe. Die Rückkehr-Adresse der Anmeldung hat keine
 // Parameter, deshalb merkt sich die Seite den Wunsch bis nach der Anmeldung.
-const START_ANSICHTEN = ['dashboard', 'new', 'multi', 'mine', 'gemeinsame', 'reports', 'steuerung', 'prozess', 'importer', 'schulung'];
+const START_ANSICHTEN = ['dashboard', 'new', 'multi', 'mine', 'gemeinsame', 'reports', 'steuerung', 'investition', 'prozess', 'importer', 'schulung'];
 let _startAnfrage = null;   // ?anfrage=ID: nach dem Start diese Anfrage öffnen
 function merkeStartansicht() {
   try {
@@ -996,7 +996,7 @@ async function processAutoDrafts() {
 // ── ROUTING ──────────────────────────────────────────────────────────────────
 // Dashboard title differs by role: admins see "Dashboard (Alle)", others see "Meine Anfragen"
 function VIEW_TITLES(view) {
-  const map = { new:'Neue Bedarfsanfrage', multi:'Sammelanfrage', mine:'Meine Anfragen', all:'Alle Anfragen', detail:'Anfrage Details', importer:'Tabellen-Importer', reports:'Reports & Auswertungen', steuerung:'Steuerung', schulung:'Schulung', prozess:'Prozess', gemeinsame:'Gemeinsame Anfragen' };
+  const map = { new:'Neue Bedarfsanfrage', multi:'Sammelanfrage', mine:'Meine Anfragen', all:'Alle Anfragen', detail:'Anfrage Details', importer:'Tabellen-Importer', reports:'Reports & Auswertungen', steuerung:'Steuerung', investition:'Investitionen', schulung:'Schulung', prozess:'Prozess', gemeinsame:'Gemeinsame Anfragen' };
   if (view === 'dashboard') return canAccess('dashboard') ? 'Dashboard (Alle Anfragen)' : 'Meine Anfragen';
   return map[view] || view;
 }
@@ -1366,6 +1366,7 @@ function applyNavVisibility() {
   };
   GATED_FEATURES.forEach(f => setVis(f, canAccess(f)));
   setVis('steuerung', isAdmin());      // Controlling-Bericht nur für den Admin
+  setVis('investition', isAdmin() && !!WERK.investition);   // Investitionsantrag: bisher nur ZAI, nur Admin
   setVis('prozess', !!WERK.prozess);   // SHB und ZAI teilen sich die Modelle aus dem RMS (Prozesse/SHB)
   // new, multi, mine, schulung sind für alle sichtbar
 }
@@ -1375,6 +1376,7 @@ function navigate(view, id) {
   if (GATED_FEATURES.includes(view) && !canAccess(view)) view = 'mine';
   if (view === 'prozess' && !WERK.prozess) view = 'mine';
   if (view === 'steuerung' && !isAdmin()) view = 'mine';
+  if (view === 'investition' && !(isAdmin() && WERK.investition)) view = 'mine';
   // Always close panels of all split views when navigating
   ['mine','all','dashboard'].forEach(v => {
     $id('panel-' + v)?.classList.add('hidden');
@@ -1419,6 +1421,7 @@ function navigate(view, id) {
   else if (view === 'schulung')  initSchulung();
   else if (view === 'prozess')   initProzess();
   else if (view === 'steuerung') initSteuerung();
+  else if (view === 'investition') initInvestition();
   else if (view === 'detail' && id) renderDetail(id);
 }
 
@@ -7218,14 +7221,15 @@ function anhangErlaubt(name) {
   return ANHANG_ENDUNGEN.some(e => n.endsWith(e));
 }
 
-function anhangListUrl(itemId) {
-  return `${SP_BASE}/_api/web/lists/getByTitle('${SP_LIST}')/items(${itemId})/AttachmentFiles`;
+// liste: Titel der SharePoint-Liste, sonst die Bedarfsanfrage (der Investitionsantrag nutzt dieselben Wege)
+function anhangListUrl(itemId, liste = SP_LIST) {
+  return `${SP_BASE}/_api/web/lists/getByTitle('${String(liste).replace(/'/g, "''")}')/items(${itemId})/AttachmentFiles`;
 }
 
 // Anhänge einer Anfrage frisch aus SharePoint (Cache-Busting, damit neue Dateien sofort erscheinen)
-async function anhaengeLaden(itemId) {
+async function anhaengeLaden(itemId, liste = SP_LIST) {
   const tok = await getSpToken();
-  const r = await fetch(`${anhangListUrl(itemId)}?_=${Date.now()}`, {
+  const r = await fetch(`${anhangListUrl(itemId, liste)}?_=${Date.now()}`, {
     headers: { Authorization: 'Bearer ' + tok, Accept: 'application/json;odata=nometadata',
       'Cache-Control': 'no-cache', Pragma: 'no-cache' }
   });
@@ -7261,11 +7265,11 @@ function freierAnhangName(name, belegt) {
 // neu = Anfrage gerade angelegt: SharePoint kennt sie unter Umständen noch nicht (404),
 // deshalb kurz wiederholen; vorhandene Anhänge gibt es dann keine.
 // Wirft nur, wenn kein SharePoint-Token zu bekommen ist.
-async function anhaengeHochladen(itemId, files, { neu = false } = {}) {
+async function anhaengeHochladen(itemId, files, { neu = false, liste = SP_LIST } = {}) {
   const tok = await getSpToken();
   const belegt = new Set();
   if (!neu) {
-    try { (await anhaengeLaden(itemId)).forEach(f => belegt.add(String(f.FileName || '').toLowerCase())); }
+    try { (await anhaengeLaden(itemId, liste)).forEach(f => belegt.add(String(f.FileName || '').toLowerCase())); }
     catch { /* ohne Liste weiter, eine Dublette meldet dann SharePoint */ }
   }
   let ok = 0;
@@ -7277,7 +7281,7 @@ async function anhaengeHochladen(itemId, files, { neu = false } = {}) {
       const buf = await file.arrayBuffer();
       // Einfache Anführungszeichen im OData-Stringliteral verdoppeln ('' = ein '),
       // encodeURIComponent lässt sie stehen. Sonst scheitert „Angebot'25.pdf" mit 400.
-      const url = `${anhangListUrl(itemId)}/add(FileName='${encodeURIComponent(name.replace(/'/g, "''"))}')`;
+      const url = `${anhangListUrl(itemId, liste)}/add(FileName='${encodeURIComponent(name.replace(/'/g, "''"))}')`;
       await retryOn404(async () => {
         const r = await fetch(url, {
           method: 'POST',

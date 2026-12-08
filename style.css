@@ -1761,3 +1761,42 @@ details#attach-extra-wrap[open] .attach-more-toggle { color:#374151; }
 .st-vbar-label { color: #2d3748; font-weight: 600; }
 .st-vbar-vol { color: #6b7586; }
 @media (max-width: 700px) { .st-raster { grid-template-columns: 1fr; } }
+
+/* ── Investitionen (Werk ZAI, nur Admin) ── */
+.inv-form .st-karte { margin-bottom: 14px; }
+.inv-jn { display: flex; gap: 18px; padding: 6px 0; }
+.inv-jn label { font-weight: 500 !important; font-size: .9rem !important; display: flex; align-items: center; gap: 6px; }
+.inv-jn input { width: auto !important; }
+.inv-zahlung { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.inv-zahlung label { font-weight: 500 !important; font-size: .76rem !important; display: flex; flex-direction: column; gap: 3px; align-items: stretch !important; }
+.inv-hinweis { font-size: .8rem; color: #5b6678; }
+.inv-fehler { background: #fde2e1; border: 1px solid #f5b5b1; color: #8a1c13; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; font-size: .9rem; }
+.inv-fehler ul { margin: 6px 0 0 18px; }
+.inv-aktionen { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+.inv-weg { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.inv-weg li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; font-size: .88rem; padding: 6px 10px; border-radius: 6px; background: #f6f8fb; }
+.inv-weg-sym { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .8rem; background: #e5e9ef; color: #5b6678; }
+.inv-weg-name small { color: #6b7586; font-weight: 400; margin-left: 4px; }
+.inv-weg-zustand { font-size: .76rem; color: #5b6678; }
+.inv-weg-erledigt .inv-weg-sym { background: #ddf3e4; color: #1e7b3a; }
+.inv-weg-aktuell { background: var(--c-primary-l) !important; font-weight: 600; }
+.inv-weg-aktuell .inv-weg-sym { background: var(--c-azur); color: #fff; }
+.inv-weg-abgelehnt { background: #fde2e1 !important; }
+.inv-weg-abgelehnt .inv-weg-sym { background: #c0392b; color: #fff; }
+.inv-weg-entfaellt { opacity: .55; }
+.inv-chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: .76rem; font-weight: 600; white-space: nowrap; background: #eef2f7; color: #374151; }
+.inv-chip.inv-offen { background: #fff1cc; color: #7a4a00; }
+.inv-chip.inv-genehmigt { background: #ddf3e4; color: #1e7b3a; }
+.inv-chip.inv-umgesetzt { background: var(--c-primary-m); color: var(--c-azur); }
+.inv-chip.inv-abgelehnt { background: #fde2e1; color: #8a1c13; }
+.inv-tabelle tr { cursor: pointer; }
+.inv-detail-kopf { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; flex-wrap: wrap; }
+.inv-detail-kopf h2 { font-size: 1.3rem; color: var(--c-navy); }
+.inv-feld { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #eef1f5; font-size: .86rem; }
+.inv-feld span { color: #5b6678; }
+.inv-feld b { color: var(--c-navy); text-align: right; font-weight: 600; }
+.inv-beschreibung { margin-top: 12px; white-space: pre-wrap; font-size: .88rem; color: #2d3748; }
+.inv-verlauf { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: .84rem; }
+.inv-kommentar { color: #5b6678; font-style: italic; margin-top: 2px; }
+.inv-entscheid { margin-top: 16px; padding-top: 12px; border-top: 1px solid #e5e9ef; }
+.inv-entscheid textarea { width: 100%; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--c-primary-r); border-radius: 6px; font: inherit; }

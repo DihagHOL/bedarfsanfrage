@@ -23,7 +23,15 @@ const PZ = {
   start: null,           // { modell } aus dem Deep-Link, wird einmal verbraucht
 };
 const PZ_MODELL_MARKER = /\[\[rms:modell=([^\]]+)\]\]/;
-const PZ_TAB_LABEL = { haupt: '📝 Bedarfsanfrage', autoentwurf: '🔁 Auto-Entwurf' };
+const PZ_TAB_LABEL = { haupt: '📝 Bedarfsanfrage', autoentwurf: '🔁 Auto-Entwurf', investition: '💶 Investitionsantrag' };
+/* Ein Modell kann auf Werke (werke) und auf den Admin (nurAdmin) beschränkt sein, etwa der
+   Investitionsantrag: bisher nur ZAI und nur für den Admin. */
+function pzSichtbar(m) {
+  if (m.werke && m.werke.length && !m.werke.includes(WERK.key)) return false;
+  if (m.nurAdmin && !(typeof isAdmin === 'function' && isAdmin())) return false;
+  return true;
+}
+const pzInvestitionSichtbar = () => pzSichtbar({ werke: ['zai'], nurAdmin: true });
 
 /* Deep-Link aus dem RMS („Anwender-Ansicht"): ?ansicht=prozess&modell=<key>.
    app.js gibt das gewünschte Modell hier ab, bevor es den Reiter öffnet. */
@@ -94,6 +102,14 @@ function initProzess() {
             <span class="pz-map-arrow">➜</span>
             <span class="pz-map-ext"><b>📝</b>Prüfung im Einkauf</span>
           </button>
+          ${pzInvestitionSichtbar() ? `<button type="button" class="pz-map-row" data-go="investition">
+            <span class="pz-map-ext"><b>🏭</b>Geplante Investition</span>
+            <span class="pz-map-arrow">➜</span>
+            <span class="pz-map-core pz-core-auto"><strong>💶 Investitionsantrag</strong>
+              <span>Erfassen in der App, Freigabe über bis zu sechs Stufen je nach Betrag, Bestellung und Abnahme</span></span>
+            <span class="pz-map-arrow">➜</span>
+            <span class="pz-map-ext"><b>🚚</b>Lieferant</span>
+          </button>` : ''}
           <div class="pz-map-base">🗄️ <strong>Überall dabei:</strong> die SharePoint-Liste Bedarfsanfrage auf ${esc(String(WERK.site).split('/').pop())}.
             Was jemand sieht und tun darf, regelt die Zugriffssteuerung: die Abteilung für Gemeinsame Anfragen,
             die Warengruppe für den Einkauf.</div>
@@ -197,7 +213,7 @@ async function pzModelleLaden() {
     PZ.rms = Object.assign(PZ.rms, PZ.liste.rms || {});
     for (const m of PZ.liste.modelle) PZ.modelle[m.key] = m;
   }
-  const haupt = PZ.liste.modelle.filter(m => m.haupt);
+  const haupt = PZ.liste.modelle.filter(m => m.haupt && pzSichtbar(m));
   for (const m of haupt) PZ.tabs[m.tab] = { haupt: m.key, cur: m.key, calls: [] };
 
   const rmsUrl = String(PZ.rms.url || 'https://rms.dihag.de').replace(/\/+$/, '');
@@ -212,12 +228,12 @@ async function pzModelleLaden() {
   for (const m of haupt) pzBedienleiste(m.tab);
 
   // Downloads und Regelwerke aus derselben Liste, keine zweite Fassung der Namen
-  $id('pz-dl').innerHTML = PZ.liste.modelle.map(m => {
-    const zeichen = m.haupt ? (m.tab === 'autoentwurf' ? '🔁' : '📝') : '⊞';
+  $id('pz-dl').innerHTML = PZ.liste.modelle.filter(pzSichtbar).map(m => {
+    const zeichen = m.haupt ? (m.tab === 'autoentwurf' ? '🔁' : m.tab === 'investition' ? '💶' : '📝') : '⊞';
     const rms = m.itemId ? ` · <a href="${rmsUrl}/?modell=${encodeURIComponent(m.itemId)}" target="_blank" rel="noopener">im RMS ↗</a>` : '';
     return `<div class="pz-dl-row"><a href="${esc(m.datei)}" download>${zeichen} ${esc(m.name)}</a><small>${esc(m.datei.split('/').pop())}${rms}</small></div>`;
   }).join('');
-  const ids = [...new Set(PZ.liste.modelle.flatMap(m => m.policies || []))];
+  const ids = [...new Set(PZ.liste.modelle.filter(pzSichtbar).flatMap(m => m.policies || []))];
   const namen = PZ.liste.richtlinien || {};
   $id('pz-regelwerke').innerHTML = ids.length
     ? 'Verknüpfte Regelwerke im RMS: ' + ids.map(id =>
@@ -341,6 +357,38 @@ const PZ_PANEL = {
             <tr><td>${pzChip('t-ok', 'Angebote')}</td><td>Ein Angebot, das während einer laufenden Freigabe nachgereicht wird, sieht die nächste Stufe. Die Stufe, die gerade prüft, hat es nur über den Link in die App.</td></tr>
             <tr><td>${pzChip('a-auto', 'Empfänger')}</td><td>Je Stufe fest im Flow hinterlegt. Änderungen macht die IT im Flow.</td></tr>
           </table>
+        </div>
+      </div>`,
+  },
+  investition: {
+    titel: '💶 Investitionsantrag',
+    lead: 'Für Anlagen und größere Verbesserungen, die aktiviert werden. Der Antragsteller erfasst den Antrag in der App '
+        + '(Reiter Investitionen), danach genehmigen nacheinander bis zu sechs Stufen. Wie viele es sind, hängt vom Betrag ab. '
+        + 'Vorlage ist der Ablauf in Eisenberg. Für ZAI sind die Genehmiger noch offen, der Reiter ist bis dahin nur für den Admin sichtbar.',
+    danach: `
+      <div class="pz-steps-wrap">
+        <div>
+          <h4 class="pz-box-title">Schritt für Schritt</h4>
+          <ol class="pz-steps">
+            <li>${pzChip('a-mensch', 'Antragsteller')}erfasst den Antrag in der App: Abteilung, Einordnung (eigenständig nutzbare Anlage, wesentliche Verbesserung einer bestehenden Anlage, im Investitionsplan), Art der Investition, Bezeichnung, Beschreibung, ausführende Firmen, Kostenstelle, geplanter Beginn und Fertigstellung, vorgesehene Ausgaben und der Zahlungsplan.</li>
+            <li>${pzChip('a-mensch', 'Antragsteller')}hängt die Amortisationsrechnung als Excel-Datei an, das ist Pflicht. Liegt schon ein Angebot vor, kommt es dazu.</li>
+            <li>${pzChip('a-app', 'App')}speichert den Antrag in der Liste Investitionsantrag mit dem Status In Genehmigung (Fachbereichsleitung) und zeigt den Genehmigungsweg.</li>
+            <li>${pzChip('a-auto', 'Power Automate')}holt die Freigaben nacheinander ein, in Teams und per Mail. Lehnt eine Stufe ab, steht der Antrag auf Nicht genehmigt (Stufe), der Antragsteller bekommt eine Mail und die folgenden Stufen entfallen.</li>
+            <li>${pzChip('a-mensch', 'Controlling')}gibt als letzte Stufe frei und vergibt Investitionsnummer (Innenauftrag) und Anlagenummer. Danach steht der Antrag auf Genehmigt.</li>
+            <li>${pzChip('a-mensch', 'Einkauf')}bestellt und trägt Bestellnummer ein. Der Antragsteller nimmt die Anlage ab und trägt das Datum ein.</li>
+          </ol>
+        </div>
+        <div class="pz-side">
+          <h4 class="pz-box-title">Wer gibt frei?</h4>
+          <table class="pz-rules">
+            <tr><td>${pzChip('a-mensch', 'Fachbereichsleitung')}</td><td>Immer. Wer, richtet sich nach der Abteilung.</td></tr>
+            <tr><td>${pzChip('a-mensch', 'Werkleitung')}</td><td>Immer.</td></tr>
+            <tr><td>${pzChip('a-mensch', 'Kaufmännische Leitung')}</td><td>Immer, prüft auch die Amortisationsrechnung.</td></tr>
+            <tr><td>${pzChip('a-mensch', 'Geschäftsführung')}</td><td>Ab 10.000 € vorgesehene Ausgaben.</td></tr>
+            <tr><td>${pzChip('a-mensch', 'Holding')}</td><td>Ab 25.000 €.</td></tr>
+            <tr><td>${pzChip('a-mensch', 'Controlling')}</td><td>Immer, als letzte Stufe.</td></tr>
+          </table>
+          <p class="pz-note">Die Wertgrenzen stammen aus dem Ablauf in Eisenberg. Für ZAI sind Genehmiger und Grenzen noch zu bestätigen. Bis der Flow für ZAI steht, trägt der Admin die Entscheidungen in der App ein.</p>
         </div>
       </div>`,
   },

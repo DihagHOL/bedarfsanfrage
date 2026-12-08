@@ -58,7 +58,7 @@ console.log('Einbindung');
 const app = lies('app.js'), html = lies('index.html'), wf = lies('.github/workflows/pruefung.yml');
 pruefe(html.includes('data-view="steuerung" style="display:none"') && html.includes('id="view-steuerung"') && html.includes('src="steuerung.js?v=lokal"'), 'Reiter, Ansicht und Skript in index.html');
 pruefe(app.includes("setVis('steuerung', isAdmin())") && app.includes("if (view === 'steuerung' && !isAdmin()) view = 'mine';"), 'Reiter nur für den Admin');
-pruefe(wf.includes('sammelimport.js steuerung.js style.css'), 'steuerung.js wird veröffentlicht');
+pruefe(wf.includes('sammelimport.js steuerung.js '), 'steuerung.js wird veröffentlicht');
 
 console.log(fehler ? `\n${fehler} Prüfung(en) fehlgeschlagen.` : '\nAlle Prüfungen bestanden.');
 process.exit(fehler ? 1 : 0);
