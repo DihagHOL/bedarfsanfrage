@@ -123,10 +123,34 @@
       "haupt": true,
       "von": "",
       "unter": [],
-      "neben": [],
+      "neben": [
+        "capex"
+      ],
       "policies": [
         "120",
         "119"
+      ],
+      "werke": [
+        "zai"
+      ],
+      "nurAdmin": true,
+      "itemId": ""
+    },
+    {
+      "key": "capex",
+      "name": "CAPEX-Planung (jährlich)",
+      "kennung": "Process_CAPEX_Planung",
+      "datei": "docs/bpmn/05-capex-planung.bpmn",
+      "rmsDatei": "CAPEX-Planung.bpmn",
+      "tab": "capex",
+      "haupt": true,
+      "von": "",
+      "unter": [],
+      "neben": [
+        "investition"
+      ],
+      "policies": [
+        "120"
       ],
       "werke": [
         "zai"

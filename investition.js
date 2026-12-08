@@ -250,7 +250,8 @@ function invFormularHtml() {
         <select name="ArtDerInvestition"><option value="">bitte wählen</option>${INV_ARTEN.map(a => `<option>${esc(a)}</option>`).join('')}</select></div>
       <div class="form-group"><label>Eigenständig nutzbare Anlage? <span class="req">*</span></label>${jn('EigenstaendigNutzbar', ['ja', 'nein'])}</div>
       <div class="form-group"><label>Wesentliche Verbesserung einer bestehenden Anlage? <span class="req">*</span></label>${jn('WesentlicheVerbesserung', ['ja', 'nein'])}</div>
-      <div class="form-group"><label>Im Investitionsplan enthalten? <span class="req">*</span></label>${jn('ImInvestitionsplan', ['Ja', 'Nein'])}</div>
+      <div class="form-group"><label>Im Investitionsplan enthalten? <span class="req">*</span></label>${jn('ImInvestitionsplan', ['Ja', 'Nein'])}
+        <small id="inv-plan-hinweis" class="inv-hinweis">Gemeint ist die jährliche CAPEX-Planung.</small></div>
     </div></div>
 
     <div class="st-karte"><h3>2. Vorhaben</h3><div class="form-grid">
@@ -302,6 +303,9 @@ function invFormularBinden() {
     $id('inv-weg-vorschau').innerHTML = invZahl(d.Ausgaben) ? invWegHtml(invStartStatus(), invZahl(d.Ausgaben))
       : '<span class="inv-hinweis">Erscheint, sobald die Ausgaben eingetragen sind.</span>';
     const summe = ['Zahlung1bis3', 'Zahlung4bis6', 'Zahlung7bis12'].reduce((s, k) => s + (invZahl(d[k]) || 0), 0);
+    $id('inv-plan-hinweis').textContent = d.ImInvestitionsplan === 'Nein'
+      ? 'Nicht in der CAPEX-Planung: Bitte in der Beschreibung begründen, warum die Investition nicht bis zur nächsten Planung warten kann.'
+      : 'Gemeint ist die jährliche CAPEX-Planung.';
     $id('inv-zahlung-summe').textContent = summe ? `Zusammen ${summe} % im ersten Jahr${summe > 100 ? ', das sind mehr als 100 %' : ''}.` : '';
   };
   form.addEventListener('input', vorschau);

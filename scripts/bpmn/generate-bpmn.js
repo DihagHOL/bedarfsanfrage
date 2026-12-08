@@ -472,7 +472,7 @@ const AUTOENTWURF = {
    zuletzt Controlling. Wer in ZAI welche Stufe genehmigt, ist noch offen (Denis, 08.12.2026). */
 const INVESTITION = {
   key: 'investition', file: '04-investitionsantrag-zai.bpmn', rmsDatei: 'Investitionsantrag-ZAI.bpmn', tab: 'investition', haupt: true,
-  werke: ['zai'], nurAdmin: true,
+  werke: ['zai'], nurAdmin: true, neben: ['capex'],
   name: 'Investitionsantrag (ZAI)',
   kennung: 'Process_Investitionsantrag_ZAI',
   policies: ['120', '119'],
@@ -486,7 +486,9 @@ const INVESTITION = {
       + 'vergibt Investitions- und Anlagenummer. Jede Stufe bekommt die Genehmigung in Teams und per Mail. '
       + 'Lehnt eine Stufe ab, setzt der Ablauf Nicht genehmigt (Stufe) und schreibt dem Antragsteller. Nach '
       + 'der Genehmigung bestellt der Einkauf, der Antragsteller nimmt die Anlage ab. Vorlage ist der '
-      + 'Ablauf in Eisenberg. Wer in ZAI die Stufen genehmigt, ist offen. Bis der Flow für ZAI steht, '
+      + 'Ablauf in Eisenberg. Vorgelagert ist die jährliche CAPEX-Planung: Sie priorisiert und budgetiert, '
+      + 'gibt aber nicht frei. Ob eine Maßnahme dort enthalten ist, sagt die Frage im Investitionsplan '
+      + 'enthalten. Wer in ZAI die Stufen genehmigt, ist offen. Bis der Flow für ZAI steht, '
       + 'trägt der Admin die Entscheidungen in der App ein.',
   pools: [
     {
@@ -562,8 +564,8 @@ const INVESTITION = {
         F('A_ab', 'A_endAb'),
       ],
       annotations: [
-        { id: 'An_erf', of: 'S_erf', lane: 'LS', c: 1, r: 1, w: 190, h: 100,
-          text: 'Pflicht: Abteilung, Einordnung, Art der Investition, Bezeichnung, Beschreibung, Termine, Ausgaben, Amortisationsrechnung (Excel). Angebot, wenn vorhanden.' },
+        { id: 'An_erf', of: 'S_erf', lane: 'LS', c: 1, r: 1, w: 190, h: 112,
+          text: 'Pflicht: Abteilung, Einordnung, Art der Investition, Bezeichnung, Beschreibung, Termine, Ausgaben, Amortisationsrechnung (Excel). Im Investitionsplan heißt: in der CAPEX-Planung enthalten.' },
         { id: 'An_fb', of: 'A_fb', lane: 'LA', c: 3, r: 1, w: 170, h: 100,
           text: 'Setzt je Stufe den Status In Genehmigung und schickt die Genehmigung in Teams und per Mail. Wer in ZAI genehmigt, ist noch offen.' },
       ],
@@ -572,7 +574,78 @@ const INVESTITION = {
   messages: [],
 };
 
-const MODELLE = [HAUPT, ERFASSEN, PRUEFEN, FREIGABE, AUTOENTWURF, INVESTITION];
+/* Jährliche CAPEX-Planung. Quelle: Folie „Investitionsprozess, Jährliche CAPEX-Planung“ der
+   DIHAG (Bahnen Werk, CFO/Finance, Investitionsausschuss). Ergänzt (Denis, 08.12.2026): Start
+   jährlich mit Meldung bis Ende Q3, eigene Bahn Technische Leitung (auf der Folie nur im Text als Technischer Direktor)
+   und der Übergang zum Investitionsantrag, denn die Aufnahme in die Planung ist keine Freigabe. */
+const CAPEX = {
+  key: 'capex', file: '05-capex-planung.bpmn', rmsDatei: 'CAPEX-Planung.bpmn', tab: 'capex', haupt: true,
+  werke: ['zai'], nurAdmin: true, neben: ['investition'],
+  name: 'CAPEX-Planung (jährlich)',
+  kennung: 'Process_CAPEX_Planung',
+  policies: ['120'],
+  doku: 'Jährliche CAPEX-Planung. Ziel: Investitionsbedarfe frühzeitig priorisieren und finanziell '
+      + 'abstimmen. Werkleitung und Werkscontrolling melden die Bedarfe für fünf Jahre bis Ende Q3 '
+      + '(rollierende Planung, CAPEX-Liste, Beschreibung nach Mindestanforderungen). Der Technische '
+      + 'Direktor bewertet und priorisiert sie. Finance ermittelt Innen- und Außenfinanzierung und die '
+      + 'Finanzierungslücke und berichtet dem Investitionsausschuss. Der Ausschuss priorisiert und legt '
+      + 'das CAPEX-Budget und die Pufferbudgets fest: MUST-Instandhaltung, Regulatorik und '
+      + 'betriebsnotwendige Grundlageninvestitionen, Puffer- und Eventualbudgets, Erweiterungen nach ROI. '
+      + 'Das Werk übernimmt das Ergebnis in Budget und Liquiditätsplanung. Die Aufnahme in die Planung '
+      + 'ist keine Investitionsfreigabe: Jede Maßnahme braucht danach einen Investitionsantrag. Quelle ist '
+      + 'die Folie Investitionsprozess der DIHAG, ergänzt um den Zeitpunkt, den Technischen Direktor als '
+      + 'eigene Bahn und den Übergang zum Investitionsantrag.',
+  pools: [
+    {
+      id: 'P_Capex', name: 'DIHAG · Jährliche CAPEX-Planung', main: true,
+      lanes: [
+        { id: 'LW', name: 'Werk (Werkleitung, Werkscontrolling)', actor: 'mensch' },
+        { id: 'LT', name: 'Technische Leitung', actor: 'mensch' },
+        { id: 'LF', name: 'CFO / Finance', actor: 'mensch' },
+        { id: 'LA', name: 'Investitionsausschuss', actor: 'mensch' },
+      ],
+      nodes: [
+        { id: 'W_start', k: 'timerStart', n: 'Jährlich, Meldung bis Ende Q3', lane: 'LW', c: 0, r: 0 },
+        { id: 'W_erh', k: 'user', n: 'Investitionsbedarf für fünf Jahre erheben', lane: 'LW', c: 1, r: 0 },
+        { id: 'T_bew', k: 'user', n: 'Bedarfe technisch bewerten und priorisieren', lane: 'LT', c: 2, r: 0 },
+        { id: 'F_innen', k: 'user', n: 'Innenfinanzierung ermitteln', lane: 'LF', c: 3, r: 0 },
+        { id: 'F_aussen', k: 'user', n: 'Außenfinanzierung ermitteln', lane: 'LF', c: 4, r: 0 },
+        { id: 'F_luecke', k: 'user', n: 'Finanzierungslücke ermitteln', lane: 'LF', c: 5, r: 0 },
+        { id: 'F_bericht', k: 'user', n: 'Bericht an den Investitionsausschuss geben', lane: 'LF', c: 6, r: 0 },
+        { id: 'A_prio', k: 'user', n: 'Investitionsbedarfe priorisieren', lane: 'LA', c: 7, r: 0 },
+        { id: 'A_budget', k: 'user', n: 'CAPEX-Budget und Pufferbudgets festlegen', lane: 'LA', c: 8, r: 0 },
+        { id: 'W_ueber', k: 'user', n: 'In Budget und Liquiditätsplanung übernehmen', lane: 'LW', c: 9, r: 0 },
+        { id: 'W_end', k: 'end', n: 'CAPEX-Planung abgeschlossen', lane: 'LW', c: 10, r: 0 },
+      ],
+      flows: [
+        F('W_start', 'W_erh'),
+        F('W_erh', 'T_bew'),
+        F('T_bew', 'F_innen'),
+        F('F_innen', 'F_aussen'),
+        F('F_aussen', 'F_luecke'),
+        F('F_luecke', 'F_bericht'),
+        F('F_bericht', 'A_prio'),
+        F('A_prio', 'A_budget'),
+        F('A_budget', 'W_ueber'),
+        F('W_ueber', 'W_end'),
+      ],
+      annotations: [
+        { id: 'An_erh', of: 'W_erh', lane: 'LW', c: 1, r: 1, w: 190, h: 76,
+          text: 'Rollierende Fünf-Jahres-Planung, Übernahme in die CAPEX-Liste, Beschreibung nach Mindestanforderungen.' },
+        { id: 'An_aussen', of: 'F_aussen', lane: 'LF', c: 4, r: 1, w: 130, h: 44, text: 'Budget oder Abschätzung.' },
+        { id: 'An_prio', of: 'A_prio', lane: 'LA', c: 7, r: 1, w: 150, h: 62,
+          text: 'Grundlage ist die Priorisierung des Technischen Direktors.' },
+        { id: 'An_budget', of: 'A_budget', lane: 'LA', c: 8, r: 1, w: 230, h: 112,
+          text: 'Festgelegt werden MUST-Instandhaltung, Regulatorik und betriebsnotwendige Grundlageninvestitionen, Budgets für Puffer und Eventualinvestitionen, Erweiterungen nach ROI.' },
+        { id: 'An_end', of: 'W_end', lane: 'LW', c: 10, r: 1, w: 200, h: 90,
+          text: 'Keine Investitionsfreigabe. Jede Maßnahme braucht danach einen Investitionsantrag (im Investitionsplan enthalten: Ja).' },
+      ],
+    },
+  ],
+  messages: [],
+};
+
+const MODELLE = [HAUPT, ERFASSEN, PRUEFEN, FREIGABE, AUTOENTWURF, INVESTITION, CAPEX];
 const BY_KEY = Object.fromEntries(MODELLE.map(m => [m.key, m]));
 
 /* ═════════════════════════════════════════════════════════════════════════
