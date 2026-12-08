@@ -23,7 +23,7 @@ const PZ = {
   start: null,           // { modell } aus dem Deep-Link, wird einmal verbraucht
 };
 const PZ_MODELL_MARKER = /\[\[rms:modell=([^\]]+)\]\]/;
-const PZ_TAB_LABEL = { haupt: '📝 Bedarfsanfrage', autoentwurf: '🔁 Auto-Entwurf', investition: '💶 Investitionsantrag', capex: '📅 CAPEX-Planung', invfreigabe: '✅ Investitionsfreigabe' };
+const PZ_TAB_LABEL = { haupt: '📝 Bedarfsanfrage', autoentwurf: '🔁 Auto-Entwurf', investition: '💶 Investitionsantrag', capex: '📅 CAPEX-Planung', invfreigabe: '✅ Investitionsfreigabe', adhoc: '⚡ Ad-hoc-Investition' };
 /* Ein Modell kann auf Werke (werke) und auf den Admin (nurAdmin) beschränkt sein, etwa der
    Investitionsantrag: bisher nur ZAI und nur für den Admin. */
 function pzSichtbar(m) {
@@ -117,6 +117,14 @@ function initProzess() {
               <span>PMO prüft, Group Finance gleicht mit dem Budget ab, der Ausschuss entscheidet monatlich</span></span>
             <span class="pz-map-arrow">➜</span>
             <span class="pz-map-ext"><b>🔧</b>Umsetzung und Investitionscontrolling</span>
+          </button>
+          <button type="button" class="pz-map-row" data-go="adhoc">
+            <span class="pz-map-ext"><b>🚨</b>Dringender, ungeplanter Bedarf</span>
+            <span class="pz-map-arrow">➜</span>
+            <span class="pz-map-core pz-core-auto"><strong>⚡ Ad-hoc-Investition</strong>
+              <span>Notfall sofort und melden, sonst Priorität A, B oder C, Reservebudget zuerst</span></span>
+            <span class="pz-map-arrow">➜</span>
+            <span class="pz-map-ext"><b>🔧</b>Umsetzung oder regulärer Ausschuss</span>
           </button>
           <button type="button" class="pz-map-row" data-go="investition">
             <span class="pz-map-ext"><b>🏭</b>Geplante Investition</span>
@@ -245,7 +253,7 @@ async function pzModelleLaden() {
 
   // Downloads und Regelwerke aus derselben Liste, keine zweite Fassung der Namen
   $id('pz-dl').innerHTML = PZ.liste.modelle.filter(pzSichtbar).map(m => {
-    const zeichen = m.haupt ? (m.tab === 'autoentwurf' ? '🔁' : m.tab === 'investition' ? '💶' : m.tab === 'capex' ? '📅' : m.tab === 'invfreigabe' ? '✅' : '📝') : '⊞';
+    const zeichen = m.haupt ? (m.tab === 'autoentwurf' ? '🔁' : m.tab === 'investition' ? '💶' : m.tab === 'capex' ? '📅' : m.tab === 'invfreigabe' ? '✅' : m.tab === 'adhoc' ? '⚡' : '📝') : '⊞';
     const rms = m.itemId ? ` · <a href="${rmsUrl}/?modell=${encodeURIComponent(m.itemId)}" target="_blank" rel="noopener">im RMS ↗</a>` : '';
     return `<div class="pz-dl-row"><a href="${esc(m.datei)}" download>${zeichen} ${esc(m.name)}</a><small>${esc(m.datei.split('/').pop())}${rms}</small></div>`;
   }).join('');
@@ -468,6 +476,34 @@ const PZ_PANEL = {
             <tr><td>${pzChip('t-gate', 'Jährlich')}</td><td>Budget gegen Ist aufstellen.</td></tr>
           </table>
           <p class="pz-note">Offen ist, ob daneben die Stufen nach Betrag gelten (Modell Investitionsantrag, Ablauf Eisenberg) oder ob der Ausschuss sie ersetzt.</p>
+        </div>
+      </div>`,
+  },
+  adhoc: {
+    titel: '⚡ Ad-hoc-Investition',
+    lead: 'Für dringende, ungeplante Bedarfe, die nicht bis zum nächsten Ausschuss warten können. Ziel ist, schnell '
+        + 'und trotzdem kontrolliert zu entscheiden. Vorlage ist die Folie Investitionsprozess der DIHAG.',
+    danach: `
+      <div class="pz-steps-wrap">
+        <div>
+          <h4 class="pz-box-title">Schritt für Schritt</h4>
+          <ol class="pz-steps">
+            <li>${pzChip('a-mensch', 'Werk')}Im Notfall setzt das Werk Sofortmaßnahmen im Rahmen seiner Kompetenzen um und informiert Finance und Holding am selben Tag.</li>
+            <li>${pzChip('a-mensch', 'Werk')}Sonst stellt das Werk einen Antrag mit Priorität A, B oder C.</li>
+            <li>${pzChip('a-mensch', 'Group Finance')}prüft zuerst, ob vorhandene Pufferbudgets reichen.</li>
+            <li>${pzChip('a-mensch', 'Investitionsausschuss')}bewertet technische Notwendigkeit und Finanzierung.</li>
+            <li>${pzChip('a-mensch', 'Investitionsausschuss')}entscheidet A und B im Ad-hoc-Verfahren. C geht in den regulären Ausschuss.</li>
+            <li>${pzChip('a-mensch', 'Werk')}löst die freigegebene Investition aus und begleitet sie im Investitionscontrolling.</li>
+          </ol>
+        </div>
+        <div class="pz-side">
+          <h4 class="pz-box-title">Prioritäten</h4>
+          <table class="pz-rules">
+            <tr><td>${pzChip('t-err', 'A')}</td><td>Sofort, Ad-hoc-Verfahren.</td></tr>
+            <tr><td>${pzChip('t-gate', 'B')}</td><td>Innerhalb von zwei Wochen, Ad-hoc-Verfahren.</td></tr>
+            <tr><td>${pzChip('t-ok', 'C')}</td><td>Innerhalb von vier Wochen, regulärer Ausschuss.</td></tr>
+          </table>
+          <p class="pz-note">Die Folie sagt nicht, wer die Pufferbudgets prüft und wer im Ad-hoc-Verfahren entscheidet. Gezeichnet sind Group Finance und der Investitionsausschuss, das ist zu bestätigen.</p>
         </div>
       </div>`,
   },

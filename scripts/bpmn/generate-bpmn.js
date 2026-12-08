@@ -580,7 +580,7 @@ const INVESTITION = {
    und der Übergang zum Investitionsantrag, denn die Aufnahme in die Planung ist keine Freigabe. */
 const CAPEX = {
   key: 'capex', file: '05-capex-planung.bpmn', rmsDatei: 'CAPEX-Planung.bpmn', tab: 'capex', haupt: true,
-  werke: ['zai'], nurAdmin: true, neben: ['investition', 'invfreigabe'],
+  werke: ['zai'], nurAdmin: true, neben: ['investition', 'invfreigabe', 'adhoc'],
   name: 'CAPEX-Planung (jährlich)',
   kennung: 'Process_CAPEX_Planung',
   policies: ['120'],
@@ -650,7 +650,7 @@ const CAPEX = {
    Auftrag. Offen: ob daneben die Stufen nach Betrag aus Eisenberg (Modell Investitionsantrag) gelten. */
 const INVFREIGABE = {
   key: 'invfreigabe', file: '06-investitionsfreigabe.bpmn', rmsDatei: 'Investitionsfreigabe.bpmn', tab: 'invfreigabe', haupt: true,
-  werke: ['zai'], nurAdmin: true, neben: ['capex', 'investition'],
+  werke: ['zai'], nurAdmin: true, neben: ['capex', 'investition', 'adhoc'],
   name: 'Reguläre Investitionsfreigabe',
   kennung: 'Process_Investitionsfreigabe',
   policies: ['120'],
@@ -716,7 +716,82 @@ const INVFREIGABE = {
   messages: [],
 };
 
-const MODELLE = [HAUPT, ERFASSEN, PRUEFEN, FREIGABE, AUTOENTWURF, INVESTITION, CAPEX, INVFREIGABE];
+/* Ad-hoc-Investitionen. Quelle: Folie „Investitionsprozess, Ad-hoc-Investitionen“ der DIHAG. Das
+   Diagramm auf der Folie ist das der regulären Freigabe, der Ablauf hier ist aus den Stichpunkten gezeichnet
+   (08.12.2026). Wer die Pufferbudgets prüft und wer im Ad-hoc-Verfahren entscheidet, sagt die Folie nicht:
+   angenommen Group Finance und der Investitionsausschuss. */
+const ADHOC = {
+  key: 'adhoc', file: '07-adhoc-investition.bpmn', rmsDatei: 'Ad-hoc-Investition.bpmn', tab: 'adhoc', haupt: true,
+  werke: ['zai'], nurAdmin: true, neben: ['capex', 'invfreigabe'],
+  name: 'Ad-hoc-Investition',
+  kennung: 'Process_Adhoc_Investition',
+  policies: ['120'],
+  doku: 'Ad-hoc-Investitionen. Ziel: dringende, ungeplante Bedarfe schnell und kontrolliert entscheiden. '
+      + 'Im Notfall setzt das Werk Sofortmaßnahmen im Rahmen seiner Kompetenzen um und informiert Finance und '
+      + 'Holding am selben Tag. Sonst stellt das Werk einen Antrag mit Priorität: A sofort, B innerhalb von zwei '
+      + 'Wochen, C innerhalb von vier Wochen. Zuerst wird geprüft, ob vorhandene Pufferbudgets reichen '
+      + '(Reservebudget), dann technische Notwendigkeit und Finanzierung. A und B entscheidet das Ad-hoc-Verfahren, '
+      + 'C geht in den regulären Investitionsausschuss. Annahme: Die Pufferbudgets prüft Group Finance, das '
+      + 'Ad-hoc-Verfahren führt der Investitionsausschuss. Beides sagt die Folie nicht.',
+  pools: [
+    {
+      id: 'P_Adhoc', name: 'DIHAG · Ad-hoc-Investition', main: true,
+      lanes: [
+        { id: 'LW', name: 'Werk', actor: 'mensch' },
+        { id: 'LA', name: 'Investitionsausschuss (PMO)', actor: 'mensch' },
+        { id: 'LG', name: 'Group Finance (Controlling)', actor: 'mensch' },
+      ],
+      nodes: [
+        { id: 'W_start', k: 'start', n: 'Dringender, ungeplanter Bedarf', lane: 'LW', c: 0, r: 0 },
+        { id: 'W_gwNot', k: 'gw', n: 'Notfall?', lane: 'LW', c: 1, r: 0 },
+        { id: 'W_sofort', k: 'user', n: 'Sofortmaßnahme im Rahmen der Kompetenzen umsetzen', lane: 'LW', c: 2, r: 1 },
+        { id: 'W_info', k: 'user', n: 'Finance und Holding am selben Tag informieren', lane: 'LW', c: 3, r: 1 },
+        { id: 'W_endNot', k: 'end', n: 'Sofortmaßnahme umgesetzt und gemeldet', lane: 'LW', c: 4, r: 1 },
+        { id: 'W_antrag', k: 'user', n: 'Antrag mit Priorität A, B oder C stellen', lane: 'LW', c: 2, r: 0 },
+        { id: 'G_puffer', k: 'user', n: 'Vorhandene Pufferbudgets prüfen', lane: 'LG', c: 3, r: 0 },
+        { id: 'A_bew', k: 'user', n: 'Technische Notwendigkeit und Finanzierung bewerten', lane: 'LA', c: 4, r: 0 },
+        { id: 'A_gwPrio', k: 'gw', n: 'Welche Priorität?', lane: 'LA', c: 5, r: 0 },
+        { id: 'A_adhoc', k: 'user', n: 'Im Ad-hoc-Verfahren entscheiden', lane: 'LA', c: 6, r: 0 },
+        { id: 'A_regulaer', k: 'user', n: 'An den regulären Ausschuss geben', lane: 'LA', c: 6, r: 1 },
+        { id: 'A_endReg', k: 'end', n: 'Weiter in der regulären Freigabe', lane: 'LA', c: 7, r: 1 },
+        { id: 'A_gwFrei', k: 'gw', n: 'Freigegeben?', lane: 'LA', c: 7, r: 0 },
+        { id: 'A_endNein', k: 'end', n: 'Abgelehnt', lane: 'LA', c: 8, r: 0, tone: 'err' },
+        { id: 'W_ausl', k: 'user', n: 'Investition auslösen', lane: 'LW', c: 8, r: 0 },
+        { id: 'W_ctrl', k: 'user', n: 'Investitionscontrolling durchführen', lane: 'LW', c: 9, r: 0 },
+        { id: 'W_end', k: 'end', n: 'Investition abgeschlossen', lane: 'LW', c: 10, r: 0 },
+      ],
+      flows: [
+        F('W_start', 'W_gwNot'),
+        F('W_gwNot', 'W_sofort', 'ja'),
+        F('W_gwNot', 'W_antrag', 'nein'),
+        F('W_sofort', 'W_info'),
+        F('W_info', 'W_endNot'),
+        F('W_antrag', 'G_puffer'),
+        F('G_puffer', 'A_bew'),
+        F('A_bew', 'A_gwPrio'),
+        F('A_gwPrio', 'A_adhoc', 'A oder B'),
+        F('A_gwPrio', 'A_regulaer', 'C'),
+        F('A_regulaer', 'A_endReg'),
+        F('A_adhoc', 'A_gwFrei'),
+        F('A_gwFrei', 'W_ausl', 'ja'),
+        F('A_gwFrei', 'A_endNein', 'nein'),
+        F('W_ausl', 'W_ctrl'),
+        F('W_ctrl', 'W_end'),
+      ],
+      annotations: [
+        { id: 'An_prio', of: 'A_gwPrio', lane: 'LA', c: 4, r: 1, w: 180, h: 62,
+          text: 'A sofort, B innerhalb von zwei Wochen, C innerhalb von vier Wochen.' },
+        { id: 'An_puffer', of: 'G_puffer', lane: 'LG', c: 3, r: 1, w: 200, h: 62,
+          text: 'Zuerst Reservebudget: Reichen die Pufferbudgets aus der CAPEX-Planung?' },
+        { id: 'An_regulaer', of: 'A_endReg', lane: 'LA', c: 8, r: 2, w: 170, h: 62,
+          text: 'C wird im monatlichen Ausschuss entschieden.' },
+      ],
+    },
+  ],
+  messages: [],
+};
+
+const MODELLE = [HAUPT, ERFASSEN, PRUEFEN, FREIGABE, AUTOENTWURF, INVESTITION, CAPEX, INVFREIGABE, ADHOC];
 const BY_KEY = Object.fromEntries(MODELLE.map(m => [m.key, m]));
 
 /* ═════════════════════════════════════════════════════════════════════════

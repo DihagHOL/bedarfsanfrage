@@ -149,7 +149,8 @@
       "unter": [],
       "neben": [
         "investition",
-        "invfreigabe"
+        "invfreigabe",
+        "adhoc"
       ],
       "policies": [
         "120"
@@ -172,7 +173,31 @@
       "unter": [],
       "neben": [
         "capex",
-        "investition"
+        "investition",
+        "adhoc"
+      ],
+      "policies": [
+        "120"
+      ],
+      "werke": [
+        "zai"
+      ],
+      "nurAdmin": true,
+      "itemId": ""
+    },
+    {
+      "key": "adhoc",
+      "name": "Ad-hoc-Investition",
+      "kennung": "Process_Adhoc_Investition",
+      "datei": "docs/bpmn/07-adhoc-investition.bpmn",
+      "rmsDatei": "Ad-hoc-Investition.bpmn",
+      "tab": "adhoc",
+      "haupt": true,
+      "von": "",
+      "unter": [],
+      "neben": [
+        "capex",
+        "invfreigabe"
       ],
       "policies": [
         "120"
