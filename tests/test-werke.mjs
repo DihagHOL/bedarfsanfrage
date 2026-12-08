@@ -106,7 +106,7 @@ pruefe(/await werkFestlegen\(identLauf\);\s*await discoverSP\(\);/.test(app), 'S
 pruefe(/if \(WERK\.stammdaten\) loadLookupDataSP\(\)/.test(app), 'Stammdaten nur in Werken, die sie haben');
 pruefe(/if \(view === 'prozess' && !WERK\.prozess\) view = 'mine';/.test(app) && /setVis\('prozess', !!WERK\.prozess\)/.test(app), 'Prozess-Seite nur, wo es Modelle gibt');
 pruefe(/zai: \{[^}]*testumgebung: true/.test(app) && !/shb: \{[^}]*testumgebung/.test(app) && app.includes("function werkLabel(w = WERK) { return w.name + (w.testumgebung ? ' (Testumgebung)' : ''); }"), 'ZAI heißt in der App Testumgebung, SHB nicht');
-pruefe(wert(k, 'WERKE.zai.prozess') === true && wert(k, 'WERKE.shb.prozess') === true, 'Reiter Prozess in SHB und ZAI');
+pruefe(wert(k, 'WERKE.zai.prozess') === false && wert(k, 'WERKE.shb.prozess') === true, 'Reiter Prozess in SHB, in ZAI ausgeblendet');
 { const pz = fs.readFileSync(new URL('../prozess.js', import.meta.url), 'utf8');
   pruefe(pz.includes('bei ${esc(werkLabel())}') && pz.includes('Bedarfsanfragen {{WERK}}') && pz.includes('{{ARCHIV}}') && !pz.includes('auf gruppe_shb'),
     'Prozess-Seite setzt Werk, Flow-Namen und Archiv-Satz je Werk ein'); }

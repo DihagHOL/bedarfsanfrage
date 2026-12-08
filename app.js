@@ -16,7 +16,7 @@ const WERKE = {
   shb: { key: 'shb', name: 'SHB', site: 'dihag.sharepoint.com:/sites/gruppe_shb', domains: ['shb-guss.de'],
          stammdaten: true, prozess: true, produktivAb: '2026-11-16T00:00:00+01:00', produktivAbText: '16.11.2026' },
   zai: { key: 'zai', name: 'ZAI', site: 'dihag.sharepoint.com:/sites/gruppe_zaigler', domains: ['dihag-zaigler.com'],
-         stammdaten: false, prozess: true, investition: true, testumgebung: true, produktivAb: null, produktivAbText: '' },
+         stammdaten: false, prozess: false, investition: false, testumgebung: true, produktivAb: null, produktivAbText: '' },
 };
 const WERK_STANDARD   = 'shb';           // für alle Domänen ohne eigenes Werk
 const HOLDING_DOMAINS = ['dihag.com'];   // diese Konten können zusätzlich in anderen Werken arbeiten

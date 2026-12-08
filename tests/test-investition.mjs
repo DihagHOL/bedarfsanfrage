@@ -66,7 +66,7 @@ console.log('Einbindung');
 const app = lies('app.js'), html = lies('index.html'), wf = lies('.github/workflows/pruefung.yml'), ps = lies('scripts/investition-liste-zai.ps1');
 pruefe(html.includes('data-view="investition" style="display:none"') && html.includes('id="view-investition"') && html.includes('src="investition.js?v=lokal"'), 'Reiter, Ansicht und Skript in index.html');
 pruefe(app.includes("setVis('investition', isAdmin() && !!WERK.investition)") && app.includes("if (view === 'investition' && !(isAdmin() && WERK.investition)) view = 'mine';"), 'Reiter nur für den Admin im Werk mit Investitionen');
-pruefe(/zai: \{[^}]*investition: true/.test(app) && !/shb: \{[^}]*investition: true/.test(app), 'Investitionen bisher nur in ZAI');
+pruefe(/zai: \{[^}]*investition: false/.test(app) && !/shb: \{[^}]*investition: true/.test(app), 'Investitionen vorerst nirgends sichtbar, Schalter in ZAI');
 pruefe(wf.includes('steuerung.js investition.js style.css') && wf.includes('test-investition.mjs'), 'investition.js wird geprüft und veröffentlicht');
 const stufenPs = (ps.match(/\$STUFEN = @\(([^)]*)\)/) || [])[1] || '';
 pruefe(stufenPs.split(',').map(x => x.trim().replace(/'/g, '')).join(', ') === I.INV_STUFEN.map(s => s.label).join(', '), 'Listen-Skript und App kennen dieselben Stufen');
