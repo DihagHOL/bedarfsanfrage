@@ -385,11 +385,22 @@ function invDetailHtml(id) {
     </div>`;
 }
 
+// Gespeicherte Werte gleich in die Anzeige übernehmen: Ein Abruf direkt nach dem Schreiben
+// kann bei Graph noch den alten Stand liefern (Test am 08.12.2026). Die ganze Liste lädt
+// danach im Hintergrund nach, ohne die Ansicht mit älteren Werten zu überschreiben.
 async function invSpeichern(id, felder, meldung) {
   await gPatch(`/sites/${siteId}/lists/${INV.listId}/items/${id}/fields`, felder);
   toast(meldung, 'success');
-  await invLaden(true);
+  const lokal = INV.items.find(x => String(x.id) === String(id));
+  if (lokal) Object.assign(lokal.fields, felder);
   invZeigen('detail', String(id));
+  setTimeout(async () => {
+    const stand = { ...(lokal ? lokal.fields : {}) };
+    try { await invLaden(true); } catch { return; }
+    const neu = INV.items.find(x => String(x.id) === String(id));
+    if (neu && Object.keys(felder).some(k => String(neu.fields[k] ?? '') !== String(stand[k] ?? ''))) Object.assign(neu.fields, felder);
+    if (INV.ansicht === 'detail' && String(INV.id) === String(id) && !document.querySelector('#view-investition :focus')) invZeichnen();
+  }, 3000);
 }
 
 function invDetailBinden(id) {
