@@ -172,7 +172,7 @@ function invZeichnen() {
   const root = $id('view-investition');
   if (!root) return;
   const kopf = `<div class="st-kopf"><div>
-      <div class="st-eyebrow">Investitionen · Werk ${esc(WERK.name)} · nur Admin</div>
+      <div class="st-eyebrow">Investitionen · Werk ${esc(werkLabel())} · nur Admin</div>
       <h1>Investitionsanträge</h1>
       <p class="st-lead">Antrag erfassen, Genehmigungsweg verfolgen, Bestellung und Abnahme eintragen. Den Ablauf zeigt der Reiter Prozess.</p>
     </div>

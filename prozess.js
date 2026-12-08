@@ -74,7 +74,7 @@ function initProzess() {
     <div class="pz-wrap">
       <div class="schulung-hero">
         <div class="schulung-badge">Prozess</div>
-        <h1>So läuft eine Bedarfsanfrage bei ${esc(WERK.name)}</h1>
+        <h1>So läuft eine Bedarfsanfrage bei ${esc(werkLabel())}</h1>
         <p>Von der Erfassung im Fachbereich über die Prüfung im Einkauf und die Freigabe in Power Automate
            bis zur Bestellung. Jede Farbe steht für einen Beteiligten, jede Raute für eine Entscheidung.
            Unterprozesse (⊞) öffnen Sie per Klick. Gepflegt werden die Modelle im RMS, diese Seite zeigt

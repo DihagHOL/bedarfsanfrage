@@ -16,7 +16,7 @@ const WERKE = {
   shb: { key: 'shb', name: 'SHB', site: 'dihag.sharepoint.com:/sites/gruppe_shb', domains: ['shb-guss.de'],
          stammdaten: true, prozess: true, produktivAb: '2026-11-16T00:00:00+01:00', produktivAbText: '16.11.2026' },
   zai: { key: 'zai', name: 'ZAI', site: 'dihag.sharepoint.com:/sites/gruppe_zaigler', domains: ['dihag-zaigler.com'],
-         stammdaten: false, prozess: true, investition: true, produktivAb: null, produktivAbText: '' },
+         stammdaten: false, prozess: true, investition: true, testumgebung: true, produktivAb: null, produktivAbText: '' },
 };
 const WERK_STANDARD   = 'shb';           // für alle Domänen ohne eigenes Werk
 const HOLDING_DOMAINS = ['dihag.com'];   // diese Konten können zusätzlich in anderen Werken arbeiten
@@ -29,12 +29,14 @@ function werkVonDomain(upn) {
   const dom = String(upn || '').split('@')[1]?.toLowerCase() || '';
   return Object.values(WERKE).find(w => w.domains.includes(dom))?.key || WERK_STANDARD;
 }
+// Anzeigename des Werks, bei einer Testumgebung mit Zusatz (ZAI bis zum Start, Denis 08.12.2026)
+function werkLabel(w = WERK) { return w.name + (w.testumgebung ? ' (Testumgebung)' : ''); }
 function lsWerk(k) { return WERK.key === WERK_STANDARD ? k : k + '_' + WERK.key; }
 function werkSetzen(key) {
   WERK = WERKE[key] || WERKE[WERK_STANDARD];
   SP_SITE = WERK.site;
   SP_BASE = spBaseVon(SP_SITE);
-  try { document.title = 'DIHAG · Bedarfsanfragen ' + WERK.name; } catch { /* ohne DOM (Tests) */ }
+  try { document.title = 'DIHAG · Bedarfsanfragen ' + werkLabel(); } catch { /* ohne DOM (Tests) */ }
 }
 
 // ── BPMN-KONFORME FORMFELD-DEFINITION ───────────────────────────────────────
@@ -505,10 +507,10 @@ async function werkNenntMich(w, ids) {
 function werkAnzeigen() {
   const el = $id('werk-zeile');
   if (!el) return;
-  if (werkeVerfuegbar.length < 2) { el.innerHTML = `<span class="werk-name">Werk ${esc(WERK.name)}</span>`; return; }
+  if (werkeVerfuegbar.length < 2) { el.innerHTML = `<span class="werk-name">Werk ${esc(werkLabel())}</span>`; return; }
   el.innerHTML = `<label class="werk-name" for="werk-wahl">Werk</label>`
     + `<select id="werk-wahl" class="werk-wahl" onchange="werkWechseln(this.value)">`
-    + werkeVerfuegbar.map(k => `<option value="${k}"${k === WERK.key ? ' selected' : ''}>${esc(WERKE[k].name)}</option>`).join('')
+    + werkeVerfuegbar.map(k => `<option value="${k}"${k === WERK.key ? ' selected' : ''}>${esc(werkLabel(WERKE[k]))}</option>`).join('')
     + '</select>';
 }
 function werkWechseln(key) {

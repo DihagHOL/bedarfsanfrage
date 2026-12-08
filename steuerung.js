@@ -168,7 +168,7 @@ function initSteuerung() {
     <div class="st-wrap">
       <div class="st-kopf">
         <div>
-          <div class="st-eyebrow">Steuerung · Werk ${esc(WERK.name)} · nur Admin</div>
+          <div class="st-eyebrow">Steuerung · Werk ${esc(werkLabel())} · nur Admin</div>
           <h1>Bedarfsanfragen im Überblick</h1>
           <p class="st-lead">Gezählt werden ${esc(abText)}, Archiv-Anfragen nicht. Volumen ist der geschätzte Nettopreis aus der Anfrage.</p>
         </div>
