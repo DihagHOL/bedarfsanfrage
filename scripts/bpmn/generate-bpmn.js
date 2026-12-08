@@ -472,7 +472,7 @@ const AUTOENTWURF = {
    zuletzt Controlling. Wer in ZAI welche Stufe genehmigt, ist noch offen (Denis, 08.12.2026). */
 const INVESTITION = {
   key: 'investition', file: '04-investitionsantrag-zai.bpmn', rmsDatei: 'Investitionsantrag-ZAI.bpmn', tab: 'investition', haupt: true,
-  werke: ['zai'], nurAdmin: true, neben: ['capex'],
+  werke: ['zai'], nurAdmin: true, neben: ['capex', 'invfreigabe'],
   name: 'Investitionsantrag (ZAI)',
   kennung: 'Process_Investitionsantrag_ZAI',
   policies: ['120', '119'],
@@ -580,7 +580,7 @@ const INVESTITION = {
    und der Übergang zum Investitionsantrag, denn die Aufnahme in die Planung ist keine Freigabe. */
 const CAPEX = {
   key: 'capex', file: '05-capex-planung.bpmn', rmsDatei: 'CAPEX-Planung.bpmn', tab: 'capex', haupt: true,
-  werke: ['zai'], nurAdmin: true, neben: ['investition'],
+  werke: ['zai'], nurAdmin: true, neben: ['investition', 'invfreigabe'],
   name: 'CAPEX-Planung (jährlich)',
   kennung: 'Process_CAPEX_Planung',
   policies: ['120'],
@@ -645,7 +645,78 @@ const CAPEX = {
   messages: [],
 };
 
-const MODELLE = [HAUPT, ERFASSEN, PRUEFEN, FREIGABE, AUTOENTWURF, INVESTITION, CAPEX];
+/* Reguläre Investitionsfreigabe. Quelle: Folie „Investitionsprozess, Reguläre Investitionsfreigabe“
+   der DIHAG (Bahnen Werk, Investitionsausschuss, Group Finance). Gezeichnet am 08.12.2026 auf Denis'
+   Auftrag. Offen: ob daneben die Stufen nach Betrag aus Eisenberg (Modell Investitionsantrag) gelten. */
+const INVFREIGABE = {
+  key: 'invfreigabe', file: '06-investitionsfreigabe.bpmn', rmsDatei: 'Investitionsfreigabe.bpmn', tab: 'invfreigabe', haupt: true,
+  werke: ['zai'], nurAdmin: true, neben: ['capex', 'investition'],
+  name: 'Reguläre Investitionsfreigabe',
+  kennung: 'Process_Investitionsfreigabe',
+  policies: ['120'],
+  doku: 'Reguläre Investitionsfreigabe. Ziel: konkrete Investitionen auf Basis aktueller Daten freigeben. '
+      + 'Ist der geplante Zeitpunkt der Bestellung erreicht, reicht das Werk den Investitionsantrag bis zum 15. '
+      + 'des Monats beim Investitionsausschuss (PMO) ein. Das PMO prüft auf Vollständigkeit, fehlende Angaben '
+      + 'kann die Gesellschaft nachreichen. Der Group Controller gleicht mit dem Budget der Gesellschaft und der '
+      + 'Gruppe ab (EBITDA und Free Cashflow nach Investitionen). In der letzten Kalenderwoche entscheidet der '
+      + 'monatliche Investitionsausschuss: Zustimmung, Zurückstellung mit Wiedervorlage oder Ablehnung. Nach der '
+      + 'Freigabe löst das Werk die Investition aus (Beauftragung nach Kompetenzordnung), setzt sie um und begleitet '
+      + 'sie im Investitionscontrolling, bis die Wirksamkeit betrachtet und die Investition abgeschlossen ist. '
+      + 'Vorgelagert ist die jährliche CAPEX-Planung. Offen ist, ob daneben die Stufen nach Betrag gelten, wie im '
+      + 'Modell Investitionsantrag nach dem Ablauf in Eisenberg.',
+  pools: [
+    {
+      id: 'P_InvFreigabe', name: 'DIHAG · Reguläre Investitionsfreigabe', main: true,
+      lanes: [
+        { id: 'LW', name: 'Werk', actor: 'mensch' },
+        { id: 'LA', name: 'Investitionsausschuss (PMO)', actor: 'mensch' },
+        { id: 'LG', name: 'Group Finance (Controlling)', actor: 'mensch' },
+      ],
+      nodes: [
+        { id: 'W_start', k: 'start', n: 'Zeitpunkt der Bestellung erreicht', lane: 'LW', c: 0, r: 0 },
+        { id: 'W_antrag', k: 'user', n: 'Investitionsantrag bis zum 15. einreichen', lane: 'LW', c: 1, r: 0 },
+        { id: 'A_voll', k: 'user', n: 'Antrag auf Vollständigkeit prüfen', lane: 'LA', c: 2, r: 0 },
+        { id: 'G_abgl', k: 'user', n: 'Mit Gruppen- und Gesellschaftsbudget abgleichen', lane: 'LG', c: 3, r: 0 },
+        { id: 'A_gw', k: 'gw', n: 'Gruppe und Gesellschaft im Budgetrahmen?', lane: 'LA', c: 4, r: 0 },
+        { id: 'A_frei', k: 'user', n: 'Investition freigeben', lane: 'LA', c: 5, r: 0 },
+        { id: 'A_nein', k: 'user', n: 'Ablehnen oder mit Wiedervorlage zurückstellen', lane: 'LA', c: 5, r: 1 },
+        { id: 'A_endNein', k: 'end', n: 'Abgelehnt oder zurückgestellt', lane: 'LA', c: 6, r: 1, tone: 'err' },
+        { id: 'W_ausl', k: 'user', n: 'Investition auslösen', lane: 'LW', c: 6, r: 0 },
+        { id: 'W_ums', k: 'user', n: 'Investition umsetzen', lane: 'LW', c: 7, r: 0 },
+        { id: 'W_ctrl', k: 'user', n: 'Investitionscontrolling durchführen', lane: 'LW', c: 8, r: 0 },
+        { id: 'W_end', k: 'end', n: 'Wirksamkeit betrachtet, Investition abgeschlossen', lane: 'LW', c: 9, r: 0 },
+      ],
+      flows: [
+        F('W_start', 'W_antrag'),
+        F('W_antrag', 'A_voll'),
+        F('A_voll', 'G_abgl'),
+        F('G_abgl', 'A_gw'),
+        F('A_gw', 'A_frei', 'ja'),
+        F('A_gw', 'A_nein', 'nein'),
+        F('A_nein', 'A_endNein'),
+        F('A_frei', 'W_ausl'),
+        F('W_ausl', 'W_ums'),
+        F('W_ums', 'W_ctrl'),
+        F('W_ctrl', 'W_end'),
+      ],
+      annotations: [
+        { id: 'An_antrag', of: 'W_antrag', lane: 'LW', c: 1, r: 1, w: 200, h: 76,
+          text: 'Einreichung bis zum 15., Entscheidung in der letzten Kalenderwoche des Monats.' },
+        { id: 'An_voll', of: 'A_voll', lane: 'LA', c: 2, r: 1, w: 180, h: 76,
+          text: 'Durch das PMO. Fehlende Informationen kann die Gesellschaft nachreichen.' },
+        { id: 'An_abgl', of: 'G_abgl', lane: 'LG', c: 3, r: 1, w: 300, h: 100,
+          text: 'Durch den Group Controller: Gesellschaft auf Budget, Gruppe auf Budget (EBITDA und Free Cashflow nach Investitionen). Sind keine wesentlichen Abweichungen zu erwarten, gibt der Ausschuss frei.' },
+        { id: 'An_ausl', of: 'W_ausl', lane: 'LW', c: 6, r: 1, w: 150, h: 62,
+          text: 'Beauftragung nach Kompetenzordnung.' },
+        { id: 'An_ctrl', of: 'W_ctrl', lane: 'LW', c: 8, r: 1, w: 260, h: 124,
+          text: 'Monatlich GuV, Bilanz und Cashflow im Monatsbericht (liegen die Investitionen auf Plan?). Wöchentlich Ist-Auszahlungen in der Liquiditätsplanung. Monatlich Feinplanung mit der Werkleitung. Jährlich Budget gegen Ist.' },
+      ],
+    },
+  ],
+  messages: [],
+};
+
+const MODELLE = [HAUPT, ERFASSEN, PRUEFEN, FREIGABE, AUTOENTWURF, INVESTITION, CAPEX, INVFREIGABE];
 const BY_KEY = Object.fromEntries(MODELLE.map(m => [m.key, m]));
 
 /* ═════════════════════════════════════════════════════════════════════════

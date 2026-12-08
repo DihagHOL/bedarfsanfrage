@@ -124,7 +124,8 @@
       "von": "",
       "unter": [],
       "neben": [
-        "capex"
+        "capex",
+        "invfreigabe"
       ],
       "policies": [
         "120",
@@ -147,6 +148,30 @@
       "von": "",
       "unter": [],
       "neben": [
+        "investition",
+        "invfreigabe"
+      ],
+      "policies": [
+        "120"
+      ],
+      "werke": [
+        "zai"
+      ],
+      "nurAdmin": true,
+      "itemId": ""
+    },
+    {
+      "key": "invfreigabe",
+      "name": "Reguläre Investitionsfreigabe",
+      "kennung": "Process_Investitionsfreigabe",
+      "datei": "docs/bpmn/06-investitionsfreigabe.bpmn",
+      "rmsDatei": "Investitionsfreigabe.bpmn",
+      "tab": "invfreigabe",
+      "haupt": true,
+      "von": "",
+      "unter": [],
+      "neben": [
+        "capex",
         "investition"
       ],
       "policies": [

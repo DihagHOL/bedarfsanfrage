@@ -43,13 +43,15 @@ const ids = JSON.parse(lies("docs/bpmn/rms-ids.json"));
 
 console.log("\nDie Modell-Liste beschreibt, was da ist");
 {
-  gleich(liste.modelle.map(m => m.key), ["haupt", "erfassen", "pruefen", "freigabe", "autoentwurf", "investition", "capex"],
-    "sieben Modelle: Hauptprozess, drei Unterprozesse, Auto-Entwurf, Investitionsantrag und CAPEX-Planung ZAI");
+  gleich(liste.modelle.map(m => m.key), ["haupt", "erfassen", "pruefen", "freigabe", "autoentwurf", "investition", "capex", "invfreigabe"],
+    "acht Modelle: Hauptprozess, drei Unterprozesse, Auto-Entwurf, Investitionsantrag, CAPEX-Planung und Investitionsfreigabe ZAI");
   const inv = liste.modelle.find(m => m.key === "investition");
   pruefe(inv && inv.werke.join() === "zai" && inv.nurAdmin === true, "Investitionsantrag nur für ZAI und den Admin");
-  const capex = liste.modelle.find(m => m.key === "capex");
-  pruefe(capex && capex.werke.join() === "zai" && capex.nurAdmin === true, "CAPEX-Planung nur für ZAI und den Admin");
-  pruefe(liste.modelle.filter(m => !["investition", "capex"].includes(m.key)).every(m => !m.werke.length && !m.nurAdmin), "die Modelle der Bedarfsanfrage gelten für alle Werke");
+  for (const key of ["capex", "invfreigabe"]) {
+    const m = liste.modelle.find(x => x.key === key);
+    pruefe(m && m.werke.join() === "zai" && m.nurAdmin === true, `${key} nur für ZAI und den Admin`);
+  }
+  pruefe(liste.modelle.filter(m => !["investition", "capex", "invfreigabe"].includes(m.key)).every(m => !m.werke.length && !m.nurAdmin), "die Modelle der Bedarfsanfrage gelten für alle Werke");
   pruefe(liste.rms.url === "https://rms.dihag.de", "sie zeigt auf das RMS, dort sind die Modelle führend");
   pruefe(liste.rms.ablage === "Prozesse/SHB", "Ablage im RMS ist SHB");
   pruefe(/^b!/.test(liste.rms.driveId || ""), "die Bibliothek im RMS ist bekannt (driveId)");
@@ -62,8 +64,8 @@ console.log("\nDie Modell-Liste beschreibt, was da ist");
   gleich(kennungen.size, liste.modelle.length, "jede Prozess-Kennung kommt genau einmal vor");
   for (const m of liste.modelle) for (const u of m.unter)
     pruefe(liste.modelle.some(x => x.key === u), `${m.key} bindet „${u}" ein, und das Modell gibt es`);
-  gleich(liste.modelle.filter(m => m.haupt).map(m => m.key), ["haupt", "autoentwurf", "investition", "capex"],
-    "vier Hauptprozesse: Auto-Entwurf, Investitionsantrag und CAPEX-Planung haben je einen eigenen Auslöser (R1)");
+  gleich(liste.modelle.filter(m => m.haupt).map(m => m.key), ["haupt", "autoentwurf", "investition", "capex", "invfreigabe"],
+    "fünf Hauptprozesse: Auto-Entwurf, Investitionsantrag, CAPEX-Planung und Investitionsfreigabe haben je einen eigenen Auslöser (R1)");
 }
 
 console.log("\nDie Dateien sind der Stand des Generators");

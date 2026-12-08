@@ -23,7 +23,7 @@ const PZ = {
   start: null,           // { modell } aus dem Deep-Link, wird einmal verbraucht
 };
 const PZ_MODELL_MARKER = /\[\[rms:modell=([^\]]+)\]\]/;
-const PZ_TAB_LABEL = { haupt: '📝 Bedarfsanfrage', autoentwurf: '🔁 Auto-Entwurf', investition: '💶 Investitionsantrag', capex: '📅 CAPEX-Planung' };
+const PZ_TAB_LABEL = { haupt: '📝 Bedarfsanfrage', autoentwurf: '🔁 Auto-Entwurf', investition: '💶 Investitionsantrag', capex: '📅 CAPEX-Planung', invfreigabe: '✅ Investitionsfreigabe' };
 /* Ein Modell kann auf Werke (werke) und auf den Admin (nurAdmin) beschränkt sein, etwa der
    Investitionsantrag: bisher nur ZAI und nur für den Admin. */
 function pzSichtbar(m) {
@@ -109,6 +109,14 @@ function initProzess() {
               <span>Technik priorisiert, Finance rechnet die Finanzierung, der Investitionsausschuss legt das Budget fest</span></span>
             <span class="pz-map-arrow">➜</span>
             <span class="pz-map-ext"><b>💶</b>Investitionsantrag je Maßnahme</span>
+          </button>
+          <button type="button" class="pz-map-row" data-go="invfreigabe">
+            <span class="pz-map-ext"><b>🏭</b>Bestellung steht an, Antrag bis zum 15.</span>
+            <span class="pz-map-arrow">➜</span>
+            <span class="pz-map-core pz-core-auto"><strong>✅ Investitionsfreigabe</strong>
+              <span>PMO prüft, Group Finance gleicht mit dem Budget ab, der Ausschuss entscheidet monatlich</span></span>
+            <span class="pz-map-arrow">➜</span>
+            <span class="pz-map-ext"><b>🔧</b>Umsetzung und Investitionscontrolling</span>
           </button>
           <button type="button" class="pz-map-row" data-go="investition">
             <span class="pz-map-ext"><b>🏭</b>Geplante Investition</span>
@@ -237,7 +245,7 @@ async function pzModelleLaden() {
 
   // Downloads und Regelwerke aus derselben Liste, keine zweite Fassung der Namen
   $id('pz-dl').innerHTML = PZ.liste.modelle.filter(pzSichtbar).map(m => {
-    const zeichen = m.haupt ? (m.tab === 'autoentwurf' ? '🔁' : m.tab === 'investition' ? '💶' : m.tab === 'capex' ? '📅' : '📝') : '⊞';
+    const zeichen = m.haupt ? (m.tab === 'autoentwurf' ? '🔁' : m.tab === 'investition' ? '💶' : m.tab === 'capex' ? '📅' : m.tab === 'invfreigabe' ? '✅' : '📝') : '⊞';
     const rms = m.itemId ? ` · <a href="${rmsUrl}/?modell=${encodeURIComponent(m.itemId)}" target="_blank" rel="noopener">im RMS ↗</a>` : '';
     return `<div class="pz-dl-row"><a href="${esc(m.datei)}" download>${zeichen} ${esc(m.name)}</a><small>${esc(m.datei.split('/').pop())}${rms}</small></div>`;
   }).join('');
@@ -432,6 +440,34 @@ const PZ_PANEL = {
             <tr><td>${pzChip('a-app', 'Im Plan: Nein')}</td><td>Ungeplant. Die Beschreibung muss begründen, warum die Investition nicht bis zur nächsten Planung warten kann.</td></tr>
           </table>
           <p class="pz-note">Wer in ZAI Technische Leitung und Investitionsausschuss besetzt, ist offen. Die CAPEX-Liste selbst führt die App noch nicht.</p>
+        </div>
+      </div>`,
+  },
+  invfreigabe: {
+    titel: '✅ Reguläre Investitionsfreigabe',
+    lead: 'Freigegeben wird, wenn die Bestellung ansteht, auf Basis aktueller Zahlen. Einreichung bis zum 15., '
+        + 'Entscheidung in der letzten Kalenderwoche. Vorlage ist die Folie Investitionsprozess der DIHAG.',
+    danach: `
+      <div class="pz-steps-wrap">
+        <div>
+          <h4 class="pz-box-title">Schritt für Schritt</h4>
+          <ol class="pz-steps">
+            <li>${pzChip('a-mensch', 'Werk')}reicht den Investitionsantrag bis zum 15. beim Investitionsausschuss (PMO) ein.</li>
+            <li>${pzChip('a-mensch', 'PMO')}prüft den Antrag auf Vollständigkeit. Fehlendes kann die Gesellschaft nachreichen.</li>
+            <li>${pzChip('a-mensch', 'Group Finance')}gleicht mit dem Budget der Gesellschaft und der Gruppe ab (EBITDA und Free Cashflow nach Investitionen).</li>
+            <li>${pzChip('a-mensch', 'Investitionsausschuss')}entscheidet in der letzten Kalenderwoche: Zustimmung, Zurückstellung mit Wiedervorlage oder Ablehnung.</li>
+            <li>${pzChip('a-mensch', 'Werk')}löst die Investition aus (Beauftragung nach Kompetenzordnung) und setzt sie um.</li>
+            <li>${pzChip('a-mensch', 'Werk')}begleitet sie im Investitionscontrolling, bis die Wirksamkeit betrachtet und die Investition abgeschlossen ist.</li>
+          </ol>
+        </div>
+        <div class="pz-side">
+          <h4 class="pz-box-title">Investitionscontrolling</h4>
+          <table class="pz-rules">
+            <tr><td>${pzChip('t-gate', 'Wöchentlich')}</td><td>Ist-Auszahlungen in der Liquiditätsplanung nachziehen.</td></tr>
+            <tr><td>${pzChip('t-gate', 'Monatlich')}</td><td>GuV, Bilanz und Cashflow im Monatsbericht, Feinplanung mit der Werkleitung abstimmen.</td></tr>
+            <tr><td>${pzChip('t-gate', 'Jährlich')}</td><td>Budget gegen Ist aufstellen.</td></tr>
+          </table>
+          <p class="pz-note">Offen ist, ob daneben die Stufen nach Betrag gelten (Modell Investitionsantrag, Ablauf Eisenberg) oder ob der Ausschuss sie ersetzt.</p>
         </div>
       </div>`,
   },
