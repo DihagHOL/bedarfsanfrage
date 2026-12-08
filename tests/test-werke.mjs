@@ -104,9 +104,9 @@ pruefe(wert(k, "canAccess('importer')") === true, 'SHB: Admin behält den Tabell
 console.log('Einbindung');
 pruefe(/await werkFestlegen\(identLauf\);\s*await discoverSP\(\);/.test(app), 'Start legt das Werk fest, bevor die Site gelesen wird');
 pruefe(/if \(WERK\.stammdaten\) loadLookupDataSP\(\)/.test(app), 'Stammdaten nur in Werken, die sie haben');
-pruefe(/if \(view === 'prozess' && !WERK\.prozess\) view = 'mine';/.test(app) && /setVis\('prozess', !!WERK\.prozess\)/.test(app), 'Prozess-Seite nur, wo es Modelle gibt');
+pruefe(/if \(view === 'prozess' && !prozessSichtbar\(\)\) view = 'mine';/.test(app) && /setVis\('prozess', prozessSichtbar\(\)\)/.test(app), 'Prozess-Seite nur, wo es Modelle gibt');
 pruefe(/zai: \{[^}]*testumgebung: true/.test(app) && !/shb: \{[^}]*testumgebung/.test(app) && app.includes("function werkLabel(w = WERK) { return w.name + (w.testumgebung ? ' (Testumgebung)' : ''); }"), 'ZAI heißt in der App Testumgebung, SHB nicht');
-pruefe(wert(k, 'WERKE.zai.prozess') === false && wert(k, 'WERKE.shb.prozess') === true, 'Reiter Prozess in SHB, in ZAI ausgeblendet');
+pruefe(wert(k, 'WERKE.zai.prozess') === 'admin' && wert(k, 'WERKE.shb.prozess') === true, 'Reiter Prozess in SHB für alle, in ZAI nur für den Admin');
 { const pz = fs.readFileSync(new URL('../prozess.js', import.meta.url), 'utf8');
   pruefe(pz.includes('bei ${esc(werkLabel())}') && pz.includes('Bedarfsanfragen {{WERK}}') && pz.includes('{{ARCHIV}}') && !pz.includes('auf gruppe_shb'),
     'Prozess-Seite setzt Werk, Flow-Namen und Archiv-Satz je Werk ein'); }

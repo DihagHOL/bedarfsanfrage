@@ -16,7 +16,7 @@ const WERKE = {
   shb: { key: 'shb', name: 'SHB', site: 'dihag.sharepoint.com:/sites/gruppe_shb', domains: ['shb-guss.de'],
          stammdaten: true, prozess: true, produktivAb: '2026-11-16T00:00:00+01:00', produktivAbText: '16.11.2026' },
   zai: { key: 'zai', name: 'ZAI', site: 'dihag.sharepoint.com:/sites/gruppe_zaigler', domains: ['dihag-zaigler.com'],
-         stammdaten: false, prozess: false, investition: false, testumgebung: true, produktivAb: null, produktivAbText: '' },
+         stammdaten: false, prozess: 'admin', investition: true, testumgebung: true, produktivAb: null, produktivAbText: '' },
 };
 const WERK_STANDARD   = 'shb';           // für alle Domänen ohne eigenes Werk
 const HOLDING_DOMAINS = ['dihag.com'];   // diese Konten können zusätzlich in anderen Werken arbeiten
@@ -30,6 +30,8 @@ function werkVonDomain(upn) {
   return Object.values(WERKE).find(w => w.domains.includes(dom))?.key || WERK_STANDARD;
 }
 // Anzeigename des Werks, bei einer Testumgebung mit Zusatz (ZAI bis zum Start, Denis 08.12.2026)
+/* prozess: true für alle, 'admin' nur für den Administrator (ZAI), sonst aus. */
+function prozessSichtbar() { return WERK.prozess === true || (WERK.prozess === 'admin' && isAdmin()); }
 function werkLabel(w = WERK) { return w.name + (w.testumgebung ? ' (Testumgebung)' : ''); }
 function lsWerk(k) { return WERK.key === WERK_STANDARD ? k : k + '_' + WERK.key; }
 function werkSetzen(key) {
@@ -1369,14 +1371,14 @@ function applyNavVisibility() {
   GATED_FEATURES.forEach(f => setVis(f, canAccess(f)));
   setVis('steuerung', isAdmin());      // Controlling-Bericht nur für den Admin
   setVis('investition', isAdmin() && !!WERK.investition);   // Investitionsantrag: bisher nur ZAI, nur Admin
-  setVis('prozess', !!WERK.prozess);   // SHB und ZAI teilen sich die Modelle aus dem RMS (Prozesse/SHB)
+  setVis('prozess', prozessSichtbar());   // SHB für alle, ZAI nur für den Admin
   // new, multi, mine, schulung sind für alle sichtbar
 }
 
 function navigate(view, id) {
   // Gated-Bereiche nur mit Zugriff betreten; sonst auf „Meine Anfragen" umleiten
   if (GATED_FEATURES.includes(view) && !canAccess(view)) view = 'mine';
-  if (view === 'prozess' && !WERK.prozess) view = 'mine';
+  if (view === 'prozess' && !prozessSichtbar()) view = 'mine';
   if (view === 'steuerung' && !isAdmin()) view = 'mine';
   if (view === 'investition' && !(isAdmin() && WERK.investition)) view = 'mine';
   // Always close panels of all split views when navigating
